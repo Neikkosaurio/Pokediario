@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f7a4d">
+<link rel="icon" href="icon-192.png">
+<style>body{margin:0}</style>
+<title>Pokediario</title>
+<meta name="claude:search" content="Control personal para PokeMMO en español: lista de farmeos diarios, reloj de riego de bayas, registro de farms con ganancias, costos de crianza, e ingresos y gastos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* una columna de teléfono: resumen, pestañas, lista + formulario */
+:root{--bg:#eef3ec;--card:#fff;--fg:#17261d;--mut:#5b6b60;--line:#d3ded3;--leaf:#1f7a4d;--berry:#b4235a;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1712;--card:#18231c;--fg:#e8f0e9;--mut:#9caea2;--line:#2c3b31;--leaf:#5cc98d;--berry:#ff7aa8;--on:#0f1712;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1712;--card:#18231c;--fg:#e8f0e9;--mut:#9caea2;--line:#2c3b31;--leaf:#5cc98d;--berry:#ff7aa8;--on:#0f1712;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+main{max-width:520px;margin:auto}
+h1{font:700 22px Sora,system-ui,sans-serif;margin:0 0 12px}
+h2{font:600 16px Sora,system-ui,sans-serif;margin:20px 0 8px}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:10px}
+#fPj{margin-bottom:10px}#fPj[hidden]{display:none}
+h3{font:600 14px Sora,system-ui,sans-serif;margin:6px 0 0;color:var(--leaf)}
+#bMeta{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bMeta.hay{background:#ffd54a;border-color:#e0a800;color:#2b2000;font-weight:700;box-shadow:0 0 0 3px rgba(255,213,74,.35)}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sum>button{text-align:left;font-weight:400;line-height:1.3}.panel{margin-top:8px}.panel[hidden]{display:none}.panel ul{margin-top:8px}
+.sum>button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.sum b{display:block;font:700 17px Sora,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sum span,small{color:var(--mut);font-size:12px}
+nav{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:14px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:6px;z-index:5}
+nav::-webkit-scrollbar{display:none}
+main{min-height:80vh;touch-action:pan-y}section:not([hidden]){animation:entra .2s ease-out}
+@keyframes entra{from{transform:translateX(var(--de,0))}}
+@media (prefers-reduced-motion:reduce){section:not([hidden]){animation:none}}
+#prox .riel{display:block;height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
+#prox .riel i{display:block;height:100%;background:#2f80ed}
+button,input,select{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:var(--card);min-height:40px}
+button{cursor:pointer;font-weight:600;padding:0 10px}
+nav button{flex:0 0 auto;scroll-snap-align:center;padding:0 14px;font-size:14px;border-radius:8px;flex-grow:1}
+li.plot{display:block}.head{display:flex;gap:8px;align-items:start}.head>.t{flex:1;min-width:0}
+.riegos{display:grid;gap:4px;margin-top:8px}.riegos label{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fg);min-height:36px}
+#op2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}#op2[hidden]{display:none}
+input,select{padding:0 10px;width:100%;min-width:0}
+nav button[aria-selected=true],.go{background:var(--leaf);border-color:var(--leaf);color:var(--on)}
+:focus-visible{outline:2px solid var(--berry);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+li>.t{flex:1;min-width:0;overflow-wrap:anywhere}
+li input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--leaf)}
+.done b{text-decoration:line-through;color:var(--mut)}
+.due{border-color:var(--berry)}.due small.s{color:var(--berry);font-weight:600}
+.x{border:0;background:none;color:var(--mut);flex:none}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form .w{grid-column:1/-1}
+label{font-size:12px;color:var(--mut);display:grid;gap:2px;min-width:0}
+label input,label select{color:var(--fg);font-size:15px}
+.empty{color:var(--mut);border:1px dashed var(--line);border-radius:10px;padding:12px}
+#msg{color:var(--berry);font-size:13px;margin:8px 0}
+.cd{font:700 30px Sora,system-ui,sans-serif;color:var(--leaf);font-variant-numeric:tabular-nums;margin-top:6px}.due .cd{color:var(--berry)}
+form [hidden]{display:none}
+#prog{margin-bottom:10px}#bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:4px}#fill{height:100%;width:0;background:#2f80ed;transition:width .3s}
+@media (prefers-reduced-motion:reduce){#fill{transition:none}}
+#fill.lleno{background:#22a35a}
+.plus{color:var(--leaf)}.minus{color:var(--berry)}
+#bAdd{margin-top:8px;width:100%;border-style:dashed;background:none;color:var(--leaf)}#fDia{margin-top:8px}#fDia[hidden]{display:none}
+#sMenu{display:block;margin:14px 0 10px;font-weight:600;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card)}nav[hidden]{display:none}
+.pj{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pj:has(#bDel[hidden]){grid-template-columns:1fr 1fr}
+#prox .crop{display:block}#prox .crop+.crop{margin-top:8px}
+.cos{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:10px}
+.ult{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--fg)}.cos[hidden]{display:none}
+.yb{display:block;height:8px;border-radius:4px;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titulo">Diario del entrenador</h1>
+<div class="pj">
+<select id="sPj" aria-label="Personaje"></select>
+<button type="button" id="bDel" hidden>Borrar</button>
+<button type="button" id="bMeta" data-open="pMeta">Meta</button>
+</div>
+<form id="fPj" hidden>
+<label class="w"><span id="lPj">Nombre del personaje</span><input name="nombre" maxlength="30" required></label>
+<button type="button" id="bCan">Cancelar</button><button class="go">Guardar</button>
+</form>
+<div class="panel" id="pMeta" hidden style="margin:0 0 10px">
+<form id="fMeta">
+<label class="w">Mi meta<input name="meta" maxlength="60" placeholder="Ej. Criar un Garchomp 6x31"></label>
+<button class="w go">Guardar meta</button>
+<button type="button" class="w" id="bLogro" hidden>✓ Ya la cumplí</button>
+</form>
+<h3 id="hLogros" hidden>Metas logradas</h3>
+<ul id="lLogros"></ul>
+</div>
+<div class="sum">
+<button type="button" data-open="pYen"><span>Pokéyenes ✎</span><b id="sBal">$0</b></button>
+<button type="button" data-open="pSes"><span>Racha ✎</span><b id="sRacha">0 días</b></button>
+</div>
+<div class="panel" id="pYen" hidden>
+<form id="fYen"><label class="w">Mis Pokéyenes ($)<input name="monto" type="number" min="0" required></label><button class="w go">Guardar</button></form>
+<h3>Ganado o perdido por día</h3>
+<ul id="lYen"></ul>
+</div>
+<div class="panel" id="pSes" hidden>
+<p id="rInfo"></p>
+<button type="button" class="go" id="bJugue" style="width:100%">Hoy jugué</button>
+</div>
+<p id="msg" role="status">Cargando tus datos…</p>
+<select id="sMenu" aria-label="Sección"></select>
+<nav hidden>
+<button data-tab="dia" aria-selected="true">Inicio</button><button data-tab="riego">Farmeo de bayas</button><button data-tab="farms">Farms</button><button data-tab="crianza">Crianza</button><button data-tab="dinero">Dinero</button>
+</nav>
+
+<section id="dia">
+<button type="button" id="prox" hidden style="width:100%;text-align:left;font-weight:500;margin-bottom:10px;padding:8px 10px"></button>
+<div id="prog" hidden>Tus actividades de hoy: <b id="pct">0%</b>
+<div id="bar" role="progressbar" aria-label="Actividades hechas hoy" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
+<ul id="lDia"></ul>
+<button type="button" id="bAdd">+ Actividad</button>
+<form id="fDia" hidden><input class="w" name="nombre" placeholder="Ej. Revanchas de gimnasio" aria-label="Actividad" required><button class="w go">Agregar</button></form>
+
+<details style="margin-top:24px"><summary>Respaldo (pasar datos a otra cuenta)</summary>
+<p><small>Aquí toca Copiar y guarda el texto. En la otra página pégalo y toca Restaurar.</small></p>
+<textarea id="bk" rows="5" style="width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px" aria-label="Texto del respaldo"></textarea>
+<div style="display:flex;gap:8px"><button type="button" id="bExp" class="go">Copiar respaldo</button><button type="button" id="bImp">Restaurar</button></div>
+<p id="bkMsg" role="status"></p></details>
+</section>
+
+<section id="riego" hidden>
+<ul id="lRiego"></ul>
+<h2>Sembrar</h2>
+<form id="fRiego">
+<label class="w" id="lRep" hidden>Volver a plantar<select id="sRep"></select></label>
+<label>Planta o baya<input name="nombre" placeholder="Ej. Gracidea, Leppa" required></label>
+<label>¿Cuántas plantaste?<input name="cant" type="number" min="1" step="1" required></label>
+<label class="w">Horas totales que tarda el cultivo<input name="total" type="number" min="1" step="0.5" placeholder="Ej. 16, 42, 44" required></label>
+<label>Primer riego en (horas)<input name="primero" type="number" min="0" step="0.5" placeholder="0 si riegas al plantar" required></label>
+<label>Después cada (horas)<input name="cada" type="number" min="0.5" step="0.5" required></label>
+<label class="w">¿Cuándo plantaste? (vacío = ahora)<input name="fecha" type="datetime-local"></label>
+<button class="w go">Guardar cultivo</button>
+</form>
+<p><small>Marca cada riego al hacerlo; la hora del siguiente se calcula desde el último que marcaste. Esta página no envía notificaciones.</small></p>
+<h2>Resumen</h2>
+<select id="sPer" aria-label="Periodo del resumen"><option value="sem">Por semana</option><option value="mes">Por mes</option></select>
+<ul id="lMes" style="margin-top:8px"></ul>
+</section>
+
+<section id="farms" hidden>
+<ul id="lResumen"></ul>
+<h2>Registrar un farmeo</h2>
+<form id="fFarm">
+<label class="w">Farm<input name="nombre" list="farms_" placeholder="Ej. Gimnasios, Pickup, bayas" required></label>
+<datalist id="farms_"></datalist>
+<label>Ganancia ($)<input name="monto" type="number" min="0" required></label>
+<label>Minutos<input name="min" type="number" min="1"></label>
+<button class="w go">Guardar farmeo</button>
+</form>
+<h2>Historial</h2><ul id="lFarm"></ul>
+</section>
+
+<section id="crianza" hidden>
+<h2 style="margin-top:0">Nuevo Pokémon criado</h2>
+<form id="fCria">
+<label>Pokémon<input name="nombre" placeholder="Ej. Garchomp" required></label>
+<label>IVs logrados<select name="ivs" required><option value="">Elige</option><option>1x31</option><option>2x31</option><option>3x31</option><option>4x31</option><option>5x31</option><option>6x31</option></select></label>
+<label>Objetos para IVs (cantidad)<input name="obj" type="number" min="0" step="1"></label>
+<label>Precio de cada uno ($)<input name="pObj" type="number" min="0"></label>
+<label>Piedras eternas (cantidad)<input name="pie" type="number" min="0" step="1"></label>
+<label>Precio de cada una ($)<input name="pPie" type="number" min="0"></label>
+<label>Padres comprados ($)<input name="padres" type="number" min="0"></label>
+<label>Otros gastos ($)<input name="otros" type="number" min="0"></label>
+<b class="w" id="cTot">Total: $0</b>
+<button class="w go">Guardar Pokémon</button>
+</form>
+<p><small>El total aparece como gasto en Dinero; no lo anotes dos veces. Tus Pokéyenes de arriba los actualizas tú.</small></p>
+<h2>Mis Pokémon criados</h2>
+<ul id="lCria"></ul>
+</section>
+
+<section id="dinero" hidden>
+<h2 style="margin-top:0">Nuevo movimiento</h2>
+<form id="fDin">
+<label>Tipo<select name="tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
+<label>Monto ($)<input name="monto" type="number" min="1" required></label>
+<input class="w" name="nombre" placeholder="Concepto, ej. semillas o venta en GTL" aria-label="Concepto" required>
+<button class="w go">Guardar</button>
+</form>
+<h2>Movimientos</h2>
+<p><small>Tus farmeos y crianzas ya cuentan aquí; no los anotes dos veces.</small></p>
+<ul id="lDin"></ul>
+</section>
+
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id), KEY="pokemmo-diario";
+let guardadas={}, items={}, col=null, ready=false, cur="main", modo="";
+try{cur=localStorage.getItem(KEY+"-pj")||"main"}catch(e){}
+const num=n=>Number(n)||0, money=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("es-MX");
+const day=(d=new Date())=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const dur=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+" h "+(m%60)+" min":m+" min"};
+const when=t=>new Date(t).toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).replace(/a\.\s?m\./i,"AM").replace(/p\.\s?m\./i,"PM");
+const GR={1:{off:[7,21,35],total:44},2:{off:[0,14.5,29],total:44}};
+const clock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,"0")).join(":")};
+const all=k=>Object.entries(items).filter(([,v])=>v.k===k&&(v.p||"main")===cur).map(([id,v])=>({...v,id})).sort((a,b)=>a.at-b.at);
+
+const cap=t=>{t=String(t||"");return t.charAt(0).toUpperCase()+t.slice(1)};
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function info(title,...lines){return el("div",{className:"t"},el("b",{textContent:cap(title)}),...lines.map(l=>el("div",{},el("small",{className:"s",textContent:cap(l)}))))}
+function delBtn(id){const b=el("button",{className:"x",textContent:"✕"});b.setAttribute("aria-label","Borrar");b.dataset.del=id;return b}
+function check(label,on,fn){const c=el("input",{type:"checkbox",checked:on});c.setAttribute("aria-label",label);c.onchange=fn;return c}
+function fill(id,rows,empty){$(id).replaceChildren(...(rows.length?rows:ready&&!empty?[]:[el("li",{className:"empty",textContent:ready?empty:"Cargando…"})]))}
+
+const pjName=id=>(items[id==="main"?"pj-main":id]||{}).nombre||"Sin nombre";
+function pjIds(){
+  const usado=!!items["pj-main"]||Object.values(items).some(v=>v.k!=="pj"&&(v.p||"main")==="main");
+  return [...(usado?["main"]:[]),...Object.keys(items).filter(id=>items[id].k==="pj"&&id!=="pj-main").sort((a,b)=>items[a].at-items[b].at)];
+}
+function renderPj(){
+  const ids=pjIds();
+  if(ready&&ids.length&&!ids.includes(cur))cur=ids[0];
+  if(ready&&!ids.length)cur="main";
+  $("bDel").hidden=!ids.length;
+  if(document.activeElement===$("sPj"))return;
+  $("sPj").replaceChildren(...(ids.length?[]:[el("option",{value:"",textContent:"Sin personaje",selected:true})]),
+    ...ids.map(id=>el("option",{value:id,textContent:cap(pjName(id)),selected:id===cur})),el("option",{value:"_new",textContent:"+ Añadir personaje"}));
+}
+function pick(id){cur=id;try{localStorage.setItem(KEY+"-pj",id)}catch(e){}$("sPj").blur();render()}
+$("sPj").onchange=e=>{const v=e.target.value;
+  if(v==="_new"){e.target.value=pjIds().length?cur:"";e.target.blur();openPj()}else if(v)pick(v)};
+function openPj(){$("fPj").hidden=false;const i=$("fPj").elements.nombre;i.value="";i.focus()}
+$("bDel").onclick=()=>{
+  if(!ready)return;const b=$("bDel");
+  if(b.textContent!=="¿Seguro?"){b.textContent="¿Seguro?";setTimeout(()=>b.textContent="Borrar",3000);return}
+  b.textContent="Borrar";const pj=cur;
+  Object.keys(items).filter(id=>{const v=items[id];return v.k==="pj"?id===(pj==="main"?"pj-main":pj):(v.p||"main")===pj}).forEach(remove);
+};
+$("bCan").onclick=()=>$("fPj").hidden=true;
+$("fPj").addEventListener("submit",e=>{
+  e.preventDefault();const nombre=e.target.elements.nombre.value.trim();if(!ready||!nombre)return;
+  const id=pjIds().length?"pj-"+Date.now().toString(36):"pj-main";
+  $("fPj").hidden=true;
+  put(id,{k:"pj",nombre,at:Date.now()});
+  pick(id==="pj-main"?"main":id);
+});
+
+function render(){
+  renderPj();
+  $("titulo").textContent=pjIds().length?"Diario de "+cap(pjName(cur)):"Diario del entrenador";
+  const now=Date.now(), today=day();
+  const mt=(items["meta-"+cur]||{}).meta;
+  $("bMeta").textContent=cap(mt)||"Meta";$("bMeta").classList.toggle("hay",!!mt);
+  const logros=all("logro");
+  $("bLogro").hidden=!mt;$("hLogros").hidden=!logros.length;
+  fill("lLogros",logros.reverse().map(x=>el("li",{},info(x.nombre,"Lograda: "+when(x.at)),delBtn(x.id))),"");
+  const tasks=all("tarea"), plots=all("baya"), farms=all("farm"), movs=all("mov");
+  fill("lDia",tasks.map(t=>{const on=t.hecho===today;return el("li",{className:on?"done":""},
+    check("Hecho: "+t.nombre,on,()=>save(t.id,{hecho:on?"":today})),info(t.nombre),delBtn(t.id))}),
+    "");
+  const pct=tasks.length?Math.round(tasks.filter(t=>t.hecho===today).length/tasks.length*100):0;
+  $("prog").hidden=!tasks.length;$("pct").textContent=pct+"%";$("fill").style.width=pct+"%";$("fill").classList.toggle("lleno",pct===100);$("bar").setAttribute("aria-valuenow",pct);
+  let due=0;const enCurso=[];
+  fill("lRiego",plots.map(p=>{
+    const g=GR[p.gr], off=p.off||(g?g.off:Array.from({length:p.riegos||7},(_,i)=>(i+1)*p.riego)), total=p.total||(g?g.total:p.cosecha);
+    const n=off.length, H=3600000, done=p.hechos||[], k=Math.min(done.length,n);
+    const base=k?done[k-1]-off[k-1]*H:p.at, plan=i=>base+off[i]*H;
+    const harvest=p.at+total*H, ripe=now>=harvest, late=!ripe&&k<n&&now>=plan(k);
+    if(late)due++;
+    if(!ripe)enCurso.push({nombre:p.nombre,at:p.at,harvest,late,riego:k<n?plan(k):0,num:k+1});
+    const goal=ripe?0:k<n?plan(k):harvest;
+    const cd=el("div",{className:"cd",textContent:ripe||late?"":clock(goal-now)});
+    if(!ripe&&!late)cd.dataset.until=goal;
+    const rows=Array.from({length:n},(_,i)=>{
+      const on=i<k;
+      const c=check(p.nombre+", riego "+(i+1),on,()=>save(p.id,{hechos:on?done.slice(0,i):done.concat(Math.min(Date.now(),plan(i)))}));
+      c.disabled=on?i!==k-1:i!==k;
+      return el("label",{},c,el("span",{textContent:"Riego "+(i+1)+" · "+(on?"hecho "+when(done[i]):when(plan(i)))}));
+    });
+    return el("li",{className:"plot"+(late||ripe?" due":"")},
+      el("div",{className:"head"},info(p.nombre,
+        "Plantada: "+when(p.at),
+        ripe?"¡Lista para cosechar!":late?"¡Toca el riego "+(k+1)+"!":k<n?"Falta para el riego "+(k+1)+":":"Falta para la cosecha:"),delBtn(p.id)),
+      cd,
+      el("div",{className:"riegos"},...rows,el("small",{textContent:"Cosecha estimada: "+when(harvest)})),...cosechar(p,ripe||k>=n));
+  }),"");
+  $("prox").hidden=!enCurso.length;
+  $("prox").replaceChildren(...enCurso.sort((a,b)=>a.harvest-b.harvest).map(c=>{
+    const av=Math.max(0,Math.min(100,Math.floor((now-c.at)/(c.harvest-c.at)*100)));
+    const riel=el("span",{className:"riel"},el("i",{}));riel.firstChild.style.width=av+"%";
+    const sigue=c.late?"¡Toca el riego "+c.num+"!":c.riego?"Riego "+c.num+" en "+dur(c.riego-now):"Riegos completos";
+    return el("span",{className:"crop"},el("b",{textContent:cap(c.nombre)+" · "+av+"%"}),riel,el("small",{textContent:sigue+" · Cosecha en "+dur(c.harvest-now)}));
+  }));
+  const siembras=all("siembra"), meses={};
+  const per=$("sPer").value;
+  const periodo=t=>{const d=new Date(t);d.setHours(0,0,0,0);
+    if(per==="mes"){d.setDate(1);return [d.getTime(),d.toLocaleDateString("es-MX",{month:"long",year:"numeric"})]}
+    d.setDate(d.getDate()-(d.getDay()+6)%7);return [d.getTime(),"Semana del "+d.toLocaleDateString("es-MX",{day:"numeric",month:"short"})]};
+  const sumar=(t,nombre,campo,v)=>{const [k,titulo]=periodo(t);const m=meses[k]||(meses[k]={t:k,titulo,plantas:{}});const n=cap(nombre.trim()), x=m.plantas[n]||(m.plantas[n]={veces:0,n:0,obt:0,extra:0});x[campo]+=v};
+  siembras.forEach(x=>{if(x.n){sumar(x.at,x.nombre,"veces",1);sumar(x.at,x.nombre,"n",x.n)}if(x.cos){sumar(x.cos,x.nombre,"obt",x.obt);if(x.n)sumar(x.cos,x.nombre,"extra",x.obt-x.n)}});
+  fill("lMes",Object.values(meses).sort((a,b)=>b.t-a.t).map(v=>el("li",{},info(v.titulo,...Object.entries(v.plantas).map(([n,x])=>n+": plantaste "+x.n+" · recogiste "+x.obt+" · de más "+(x.extra>0?"+":"")+x.extra)))),"Aquí verás cuánto plantas y recoges.");
+  guardadas={};siembras.forEach(x=>{if(x.cfg)guardadas[x.nombre.trim().toLowerCase()]={...x.cfg,nombre:x.nombre}});
+  const claves=Object.keys(guardadas).sort();
+  $("lRep").hidden=!claves.length;
+  if(document.activeElement!==$("sRep"))$("sRep").replaceChildren(el("option",{value:"",textContent:"Elige una guardada"}),...claves.map(c=>el("option",{value:c,textContent:cap(guardadas[c].nombre)})));
+  const tot={};farms.forEach(f=>{const t=tot[f.nombre]||(tot[f.nombre]={g:0,n:0,gm:0,m:0});t.g+=f.monto;t.n++;if(f.min){t.gm+=f.monto;t.m+=f.min}});
+  fill("lResumen",Object.entries(tot).sort((a,b)=>b[1].g-a[1].g).map(([n,t])=>el("li",{},info(n,t.n+" registro(s)"+(t.m?" · "+money(t.gm/t.m*60)+" por hora":"")),el("b",{textContent:money(t.g)}))),
+    "Aquí verás cuánto deja cada farm.");
+  $("farms_").replaceChildren(...Object.keys(tot).map(n=>el("option",{value:n})));
+  const rev=a=>a.slice().reverse().slice(0,100);
+  fill("lFarm",rev(farms).map(f=>el("li",{},info(f.nombre,when(f.at)+(f.min?" · "+f.min+" min":"")),el("b",{className:"plus",textContent:"+"+money(f.monto)}),delBtn(f.id))),"Todavía no hay farmeos.");
+  const jugados=new Set(all("racha").concat(all("ses")).map(x=>x.dia));
+  const d=new Date();if(!jugados.has(day(d)))d.setDate(d.getDate()-1);
+  let racha=0;while(jugados.has(day(d))){racha++;d.setDate(d.getDate()-1)}
+  const dias=n=>n+(n===1?" día":" días");
+  $("sRacha").textContent=dias(racha);
+  $("rInfo").textContent="Llevas "+dias(racha)+" seguidos. Has jugado "+dias(jugados.size)+" en total.";
+  $("bJugue").disabled=jugados.has(today);$("bJugue").textContent=jugados.has(today)?"Hoy ya cuenta":"Hoy jugué";
+  const porDia={};all("yenh").forEach(x=>{const v=porDia[x.dia]||(porDia[x.dia]={at:x.at,d:0});v.d+=x.delta;v.at=x.at});
+  const ult=Object.values(porDia).sort((a,b)=>b.at-a.at).slice(0,7), max=Math.max(1,...ult.map(v=>Math.abs(v.d)));
+  fill("lYen",ult.map(v=>{const t=el("div",{className:"t"},el("small",{textContent:new Date(v.at).toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"})+" · "+(v.d<0?"perdiste ":"ganaste ")+money(Math.abs(v.d))}),el("i",{className:"yb"}));
+    const b=t.lastChild;b.style.width=Math.abs(v.d)/max*100+"%";b.style.background=v.d<0?"#e0484d":"#22a35a";return el("li",{},t)}),"Desde tu segunda actualización verás aquí los cambios.");
+  const crias=all("cria");
+  const rows=[];
+  ["6x31","5x31","4x31","3x31","2x31","1x31",""].forEach(iv=>{
+    const g=crias.filter(c=>(c.ivs||"")===iv).reverse();if(!g.length)return;
+    rows.push(el("h3",{textContent:(iv||"Sin IVs anotados")+" ("+g.length+")"}));
+    g.forEach(c=>rows.push(el("li",{},info(c.nombre,
+      c.obj+" objetos IV: "+money(c.obj*c.pObj),c.pie+" piedras eternas: "+money(c.pie*c.pPie),
+      "Padres: "+money(c.padres)+" · Otros: "+money(c.otros),when(c.at)),el("b",{className:"minus",textContent:money(c.monto)}),delBtn(c.id))));
+  });
+  fill("lCria",rows,"Aquí se guardan tus Pokémon criados, ordenados por IVs.");
+  const money_=movs.concat(crias.map(c=>({...c,tipo:"gasto",nombre:"Crianza: "+c.nombre+(c.ivs?" "+c.ivs:"")})),farms.map(f=>({...f,tipo:"ingreso",nombre:"Farm: "+f.nombre}))).sort((a,b)=>a.at-b.at);
+  fill("lDin",rev(money_).map(m=>el("li",{},info(m.nombre,when(m.at)),el("b",{className:m.tipo==="gasto"?"minus":"plus",textContent:(m.tipo==="gasto"?"-":"+")+money(m.monto)}),delBtn(m.id))),"Sin movimientos.");
+  $("sBal").textContent=money((items["yen-"+cur]||{}).monto||0);
+}
+
+const fail=()=>{$("msg").textContent="No se pudo guardar el último cambio. Revisa tu conexión e inténtalo de nuevo."};
+function local(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){$("msg").textContent="Este navegador no permite guardar; los datos se perderán al cerrar."}}
+function put(id,doc){items[id]=doc;render();if(col)col.doc(id).set(doc).catch(fail);else local()}
+function save(id,patch){put(id,{...items[id],...patch})}
+function remove(id){delete items[id];render();if(col)col.doc(id).delete().catch(fail);else local()}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.open){const p=$(t.dataset.open),abrir=p.hidden;$("pYen").hidden=$("pSes").hidden=$("pMeta").hidden=true;p.hidden=!abrir;if(abrir&&t.dataset.open==="pMeta"){const m=items["meta-"+cur]||{};$("fMeta").elements.meta.value=m.meta||""}}
+  if(t.dataset.tab){document.querySelectorAll("nav button").forEach(b=>{b.setAttribute("aria-selected",b===t);$(b.dataset.tab).hidden=b!==t})}
+  if(t.dataset.del&&ready){
+    if(t.textContent==="¿Borrar?"){const id=t.dataset.del, v=items[id];
+      if(v&&v.k==="baya"&&items["s-"+id]&&Date.now()<v.at+(v.total||v.cosecha||44)*3600000)remove("s-"+id);
+      remove(id)}
+    else{t.textContent="¿Borrar?";setTimeout(()=>t.textContent="✕",3000)}
+  }
+});
+function form(id,make){$(id).addEventListener("submit",e=>{
+  e.preventDefault();if(!ready)return;
+  if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();window.scrollTo(0,0);return}
+  $("msg").textContent="";
+  const f=Object.fromEntries(new FormData(e.target)), at=Date.now();
+  put(at.toString(36)+Math.random().toString(36).slice(2,7),{at,p:cur,nombre:(f.nombre||"").trim(),...make(f,at)});
+  e.target.reset();
+})}
+form("fDia",()=>({k:"tarea",hecho:""}));
+function cosechar(p,listo){
+  const c=el("input",{type:"checkbox",id:"rec-"+p.id,disabled:!listo});
+  const i=el("input",{type:"number",min:"0",step:"1",id:"obt-"+p.id});
+  const b=el("button",{type:"button",className:"go",textContent:"Guardar"});
+  const caja=el("div",{className:"cos",hidden:true},el("label",{},"¿Cuántas recogiste en total?",i),b);
+  c.onchange=()=>{caja.hidden=!c.checked;if(c.checked)i.focus()};
+  b.onclick=()=>{if(i.value===""){i.focus();return}
+    const sid="s-"+p.id, prev=items[sid]||{k:"siembra",p:p.p||"main",nombre:p.nombre,n:0,at:p.at}, obt=num(i.value);
+    i.blur();put(sid,{...prev,obt,cos:Date.now()});remove(p.id);
+    $("msg").textContent=prev.n?cap(p.nombre)+": "+(obt>=prev.n?"ganaste "+(obt-prev.n)+" de más":"perdiste "+(prev.n-obt)):"Cosecha guardada"};
+  return [el("label",{className:"ult"},c,"Recolectado"),caja];
+}
+$("fRiego").addEventListener("submit",e=>{
+  e.preventDefault();if(!ready)return;
+  if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();window.scrollTo(0,0);return}
+  $("msg").textContent="";
+  const f=Object.fromEntries(new FormData(e.target)), now=Date.now();
+  const at=f.fecha?new Date(f.fecha).getTime():now, total=num(f.total), cada=num(f.cada), off=[];
+  for(let h=num(f.primero);h<total&&off.length<30&&cada>0;h+=cada)off.push(h);
+  if(!off.length){$("msg").textContent="El primer riego debe ser antes de las horas totales.";return}
+  const id=now.toString(36)+Math.random().toString(36).slice(2,7), nombre=f.nombre.trim();
+  put(id,{k:"baya",p:cur,nombre,off,total,at,hechos:off[0]===0?[at]:[]});
+  put("s-"+id,{k:"siembra",p:cur,nombre,n:num(f.cant),at,cfg:{primero:f.primero,cada:f.cada,total:f.total,cant:f.cant}});
+  e.target.reset();
+});
+$("sRep").onchange=e=>{
+  const g=guardadas[e.target.value];if(!g)return;const x=$("fRiego").elements;
+  ["nombre","primero","cada","total","cant"].forEach(n=>x[n].value=g[n]||"");
+  if(g.metodo==="2")x.primero.value=0;
+  e.target.blur();
+};
+
+
+setInterval(()=>{let fin=false;document.querySelectorAll("[data-until]").forEach(e=>{const left=e.dataset.until-Date.now();e.textContent=clock(left);if(left<=0)fin=true});if(fin)render()},1000);
+form("fFarm",f=>({k:"farm",monto:num(f.monto),min:num(f.min)}));
+const cost=f=>num(f.obj)*num(f.pObj)+num(f.pie)*num(f.pPie)+num(f.padres)+num(f.otros);
+const showTot=()=>$("cTot").textContent="Total: "+money(cost(Object.fromEntries(new FormData($("fCria")))));
+$("fCria").addEventListener("input",showTot);
+$("fCria").addEventListener("reset",()=>setTimeout(showTot));
+form("fCria",f=>({k:"cria",ivs:f.ivs,obj:num(f.obj),pObj:num(f.pObj),pie:num(f.pie),pPie:num(f.pPie),padres:num(f.padres),otros:num(f.otros),monto:cost(f)}));
+$("fYen").addEventListener("submit",e=>{
+  e.preventDefault();if(!ready)return;
+  const monto=num(e.target.elements.monto.value), antes=items["yen-"+cur], now=Date.now();
+  if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();return}
+  if(antes&&monto!==antes.monto)put("yh-"+now.toString(36),{k:"yenh",p:cur,dia:day(),at:now,delta:monto-antes.monto});
+  put("yen-"+cur,{k:"yen",p:cur,monto,at:now});
+  e.target.reset();
+});
+$("fMeta").addEventListener("submit",e=>{
+  e.preventDefault();if(!ready)return;const f=e.target.elements;
+  put("meta-"+cur,{k:"meta",p:cur,meta:f.meta.value.trim(),at:Date.now()});
+  $("pMeta").hidden=true;
+});
+$("bLogro").onclick=()=>{
+  const m=items["meta-"+cur];if(!ready||!m||!m.meta)return;
+  const at=Date.now();
+  put("logro-"+at.toString(36),{k:"logro",p:cur,nombre:m.meta,at});
+  put("meta-"+cur,{...m,meta:"",at});
+  $("fMeta").elements.meta.value="";
+};
+$("prox").onclick=()=>document.querySelector('[data-tab="riego"]').click();
+const tabs=[...document.querySelectorAll("nav button")];
+const activa=()=>tabs.findIndex(b=>b.getAttribute("aria-selected")==="true");
+function irA(i){const b=tabs[i];if(!b)return;
+  $(b.dataset.tab).style.setProperty("--de",i>activa()?"40px":"-40px");b.click();
+  if(b.scrollIntoView)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}
+$("sMenu").replaceChildren(...tabs.map((b,i)=>el("option",{value:i,textContent:b.textContent})));
+$("sMenu").onchange=e=>irA(Number(e.target.value));
+tabs.forEach((b,i)=>b.addEventListener("click",()=>$("sMenu").value=String(i)));
+let ini=null;
+document.addEventListener("touchstart",e=>{ini=e.touches.length===1&&!e.target.closest("nav,input,select,textarea")?e.touches[0]:null},{passive:true});
+document.addEventListener("touchend",e=>{if(!ini)return;
+  const dx=e.changedTouches[0].clientX-ini.clientX, dy=e.changedTouches[0].clientY-ini.clientY;ini=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))irA(activa()+(dx<0?1:-1))},{passive:true});
+$("bAdd").onclick=()=>{$("fDia").hidden=!$("fDia").hidden;if(!$("fDia").hidden)$("fDia").elements.nombre.focus()};
+$("sPer").onchange=()=>{$("sPer").blur();render()};
+$("bJugue").onclick=()=>{if(!ready)return;
+  if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();return}
+  put("r-"+cur+"-"+day(),{k:"racha",p:cur,dia:day(),at:Date.now()})};
+const KINDS=["tarea","baya","farm","mov","cria","pj","ses","yen","meta","logro","siembra","yenh","racha"];
+$("bExp").onclick=()=>{if(!ready)return;$("bk").value=JSON.stringify(items);
+  const manual=()=>{$("bk").select();$("bkMsg").textContent="Mantén presionado el texto y cópialo."};
+  try{navigator.clipboard.writeText($("bk").value).then(()=>$("bkMsg").textContent="Respaldo copiado.",manual)}catch(e){manual()}};
+$("bImp").onclick=async()=>{if(!ready)return;let list;
+  try{list=Object.entries(JSON.parse($("bk").value)).filter(([id,v])=>/^[\w-]+$/.test(id)&&v&&KINDS.includes(v.k))}catch(e){list=[]}
+  if(!list.length){$("bkMsg").textContent="Ese texto no es un respaldo completo. Cópialo de nuevo.";return}
+  $("bkMsg").textContent="Restaurando…";
+  try{for(const [id,v] of list){if(col)await col.doc(id).set(v);items[id]=v}
+    if(!col)local();render();$("bkMsg").textContent="Listo: "+list.length+" registros restaurados."}
+  catch(e){$("bkMsg").textContent="No se restauró todo. Toca Restaurar otra vez."}};
+form("fDin",f=>({k:"mov",tipo:f.tipo,monto:num(f.monto)}));
+
+function useLocal(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;$("msg").textContent="Guardando solo en este dispositivo.";render()}
+async function start(){
+  render();
+  try{
+    const db=window.claude&&await window.claude.use("db"), user=window.claude&&await window.claude.use("user");
+    const uid=db&&user&&await user.id();
+    if(!uid)return useLocal();
+    col=db.collection("data/users/"+uid);
+    const timer=setTimeout(()=>{$("msg").textContent="Tarda en cargar. Espera un momento antes de anotar."},10000);
+    col.onSnapshot(s=>{
+      if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      clearTimeout(timer);items={};s.docs.forEach(d=>items[d.id]={...d.data()});ready=true;$("msg").textContent="";render();
+    },()=>{clearTimeout(timer);$("msg").textContent="No se pudieron cargar tus datos. Vuelve a abrir la página."});
+  }catch(e){col=null;useLocal()}
+}
+start();
+setInterval(()=>{if(!(document.activeElement&&document.activeElement.closest("ul")))render()},30000);
+})();
+</script>
+
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
