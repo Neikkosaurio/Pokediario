@@ -73,11 +73,19 @@ form [hidden]{display:none}
 .cos{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:10px}
 .ult{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--fg)}.cos[hidden]{display:none}
 .yb{display:block;height:8px;border-radius:4px;margin-top:4px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:8px}.top h1{min-width:0;overflow-wrap:anywhere}#bAj{flex:none;width:40px;padding:0;font-size:20px}
+#pAj{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}#pAj[hidden]{display:none}
+.fecha{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:8px;margin:8px 0}
 </style>
 </head>
 <body>
 <main>
-<h1 id="titulo">Diario del entrenador</h1>
+<div class="top"><h1 id="titulo">Diario del entrenador</h1><button type="button" id="bAj" aria-label="Ajustes" aria-expanded="false">⚙️</button></div>
+<div id="pAj" hidden><h2 style="margin-top:0">Backup</h2>
+<p><small>Aquí toca Copiar backup y guarda el texto. En la otra página pégalo y toca Restaurar.</small></p>
+<textarea id="bk" rows="5" style="width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px" aria-label="Texto del respaldo"></textarea>
+<div style="display:flex;gap:8px"><button type="button" id="bExp" class="go">Copiar backup</button><button type="button" id="bImp">Restaurar</button></div>
+<p id="bkMsg" role="status"></p></div>
 <div class="pj">
 <select id="sPj" aria-label="Personaje"></select>
 <button type="button" id="bDel" hidden>Borrar</button>
@@ -123,11 +131,9 @@ form [hidden]{display:none}
 <button type="button" id="bAdd">+ Actividad</button>
 <form id="fDia" hidden><input class="w" name="nombre" placeholder="Ej. Revanchas de gimnasio" aria-label="Actividad" required><button class="w go">Agregar</button></form>
 
-<details style="margin-top:24px"><summary>Respaldo (pasar datos a otra cuenta)</summary>
-<p><small>Aquí toca Copiar y guarda el texto. En la otra página pégalo y toca Restaurar.</small></p>
-<textarea id="bk" rows="5" style="width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px" aria-label="Texto del respaldo"></textarea>
-<div style="display:flex;gap:8px"><button type="button" id="bExp" class="go">Copiar respaldo</button><button type="button" id="bImp">Restaurar</button></div>
-<p id="bkMsg" role="status"></p></details>
+<details style="margin-top:24px"><summary>Historial de actividades</summary>
+<div class="fecha"><label>Día<select id="hD"></select></label><label>Mes<select id="hM"></select></label><label>Año<select id="hA"></select></label></div>
+<ul id="lHist"></ul></details>
 </section>
 
 <section id="riego" hidden>
@@ -248,6 +254,29 @@ $("fPj").addEventListener("submit",e=>{
   pick(id==="pj-main"?"main":id);
 });
 
+function marcar(t){const d=day();put("h-"+t.id+"-"+d,{k:"hist",p:cur,tarea:t.id,dia:d,nombre:t.nombre,at:Date.now()});save(t.id,{hecho:d})}
+let sel=day();
+function opciones(id,lista,v){const x=$(id);if(document.activeElement===x)return;
+  x.replaceChildren(...lista.map(([value,textContent])=>el("option",{value,textContent,selected:value===v})))}
+function calendario(tasks){
+  const dias={};all("hist").forEach(h=>(dias[h.dia]=dias[h.dia]||{})[h.tarea]=h);
+  tasks.forEach(t=>{if(t.hecho){const d=dias[t.hecho]=dias[t.hecho]||{};d[t.id]=d[t.id]||{tarea:t.id,nombre:t.nombre}}});
+  const [a,m,d]=sel.split("-").map(Number), ahora=new Date().getFullYear();
+  const anios=[...new Set([ahora,a,...Object.keys(dias).map(k=>Number(k.split("-")[0]))])].sort();
+  const fin=new Date(a,m,0).getDate();
+  opciones("hD",Array.from({length:fin},(_,i)=>[i+1,i+1]),d);
+  opciones("hM",Array.from({length:12},(_,i)=>[i+1,cap(new Date(2000,i,1).toLocaleDateString("es-MX",{month:"long"}))]),m);
+  opciones("hA",anios.map(x=>[x,x]),a);
+  fill("lHist",Object.values(dias[sel]||{}).map(h=>{const li=el("li",{},info(h.nombre,"Hecha"));
+    if(sel===day()&&items[h.tarea]){const b=el("button",{type:"button",textContent:"Deshacer"});
+      b.onclick=()=>{remove("h-"+h.tarea+"-"+sel);save(h.tarea,{hecho:""})};li.append(b)}
+    return li}),"Sin actividades este día.");
+}
+["hD","hM","hA"].forEach(id=>$(id).onchange=e=>{
+  const a=Number($("hA").value),m=Number($("hM").value),d=Math.min(Number($("hD").value),new Date(a,m,0).getDate());
+  sel=a+"-"+m+"-"+d;e.target.blur();render()});
+$("bAj").onclick=()=>{const p=$("pAj");p.hidden=!p.hidden;$("bAj").setAttribute("aria-expanded",!p.hidden)};
+
 function render(){
   renderPj();
   $("titulo").textContent=pjIds().length?"Diario de "+cap(pjName(cur)):"Diario del entrenador";
@@ -258,9 +287,10 @@ function render(){
   $("bLogro").hidden=!mt;$("hLogros").hidden=!logros.length;
   fill("lLogros",logros.reverse().map(x=>el("li",{},info(x.nombre,"Lograda: "+when(x.at)),delBtn(x.id))),"");
   const tasks=all("tarea"), plots=all("baya"), farms=all("farm"), movs=all("mov");
-  fill("lDia",tasks.map(t=>{const on=t.hecho===today;return el("li",{className:on?"done":""},
-    check("Hecho: "+t.nombre,on,()=>save(t.id,{hecho:on?"":today})),info(t.nombre),delBtn(t.id))}),
-    "");
+  fill("lDia",tasks.filter(t=>t.hecho!==today).map(t=>{const on=false;return el("li",{},
+    check("Hecho: "+t.nombre,on,()=>marcar(t)),info(t.nombre),delBtn(t.id))}),
+    tasks.length?"¡Completaste todo por hoy! Míralo en el historial.":"");
+  calendario(tasks);
   const pct=tasks.length?Math.round(tasks.filter(t=>t.hecho===today).length/tasks.length*100):0;
   $("prog").hidden=!tasks.length;$("pct").textContent=pct+"%";$("fill").style.width=pct+"%";$("fill").classList.toggle("lleno",pct===100);$("bar").setAttribute("aria-valuenow",pct);
   let due=0;const enCurso=[];
@@ -443,8 +473,8 @@ $("sPer").onchange=()=>{$("sPer").blur();render()};
 $("bJugue").onclick=()=>{if(!ready)return;
   if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();return}
   put("r-"+cur+"-"+day(),{k:"racha",p:cur,dia:day(),at:Date.now()})};
-const KINDS=["tarea","baya","farm","mov","cria","pj","ses","yen","meta","logro","siembra","yenh","racha"];
-$("bExp").onclick=()=>{if(!ready)return;$("bk").value=JSON.stringify(items);
+const KINDS=["tarea","baya","farm","mov","cria","pj","ses","yen","meta","logro","siembra","yenh","racha","hist"];
+$("bExp").onclick=()=>{if(!ready)return;if(!Object.keys(items).length){$("bk").value="";$("bkMsg").textContent="Aquí todavía no hay datos guardados.";return}$("bk").value=JSON.stringify(items);
   const manual=()=>{$("bk").select();$("bkMsg").textContent="Mantén presionado el texto y cópialo."};
   try{navigator.clipboard.writeText($("bk").value).then(()=>$("bkMsg").textContent="Respaldo copiado.",manual)}catch(e){manual()}};
 $("bImp").onclick=async()=>{if(!ready)return;let list;
