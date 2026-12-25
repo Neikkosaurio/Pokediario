@@ -68,28 +68,45 @@ form [hidden]{display:none}
 .plus{color:var(--leaf)}.minus{color:var(--berry)}
 #bAdd{margin-top:8px;width:100%;border-style:dashed;background:none;color:var(--leaf)}#fDia{margin-top:8px}#fDia[hidden]{display:none}
 #sMenu{display:block;margin:14px 0 10px;font-weight:600;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card)}nav[hidden]{display:none}
-.pj{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pj:has(#bDel[hidden]){grid-template-columns:1fr 1fr}
+.pj{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.pj{grid-template-columns:1fr 1fr}
 #prox .crop{display:block}#prox .crop+.crop{margin-top:8px}
 .cos{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:10px}
 .ult{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--fg)}.cos[hidden]{display:none}
 .yb{display:block;height:8px;border-radius:4px;margin-top:4px}
-.top{display:flex;justify-content:space-between;align-items:start;gap:8px}.top h1{min-width:0;overflow-wrap:anywhere}#bAj{flex:none;width:40px;padding:0;font-size:20px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:8px}.top h1{min-width:0;overflow-wrap:anywhere}#bAj{flex:none;width:40px;padding:0;display:grid;place-items:center}
 #pAj{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}#pAj[hidden]{display:none}
 .fecha{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:8px;margin:8px 0}
+nav{flex-wrap:wrap;overflow:visible}nav button{flex:1 1 30%}
+#pAj>button,#dSem>summary{display:block;width:100%;margin:0 0 8px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;text-align:center}
+#dSem>summary{list-style:none;line-height:40px;cursor:pointer;margin-top:12px}#dSem>summary::-webkit-details-marker{display:none}
+#dSem[open]>summary{background:var(--leaf);color:var(--on)}
+nav button[data-tab=dia]{display:none}
+li.plot{cursor:pointer}li.plot.min>:not(.cd){display:none}li.plot.min>.cd{margin:0;text-align:center}
+main.aj>:not(.top):not(#pAj){display:none}
+.sum>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;text-align:center}
+.ivs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ivs label{display:flex;align-items:center;gap:6px;min-height:36px;color:var(--fg)}.ivs input{width:20px;height:20px;min-height:0;flex:none}
+#fObj .ivs{margin-bottom:8px}
+.venta{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;color:var(--fg)}
+.reg{margin-bottom:8px}.caja{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding-right:12px}
+.caja button{flex:1;background:none;border:0;text-align:left;padding:0 14px;min-height:46px}.caja input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--leaf)}
+.lids{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.lids[hidden]{display:none}
+details>summary{display:block;list-style:none;line-height:40px;min-height:40px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;text-align:center;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}details[open]>summary{background:var(--leaf);color:var(--on)}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1 id="titulo">Diario del entrenador</h1><button type="button" id="bAj" aria-label="Ajustes" aria-expanded="false">⚙️</button></div>
-<div id="pAj" hidden><h2 style="margin-top:0">Backup</h2>
+<div class="top"><h1 id="titulo">Diario del entrenador</h1><button type="button" id="bAj" aria-label="Ajustes" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+<div id="pAj" hidden><button type="button" id="bBk">Backup</button>
+<div id="dBk" hidden>
 <p><small>Aquí toca Copiar backup y guarda el texto. En la otra página pégalo y toca Restaurar.</small></p>
 <textarea id="bk" rows="5" style="width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px" aria-label="Texto del respaldo"></textarea>
 <div style="display:flex;gap:8px"><button type="button" id="bExp" class="go">Copiar backup</button><button type="button" id="bImp">Restaurar</button></div>
 <p id="bkMsg" role="status"></p></div>
+<button type="button" id="bDel" hidden>Borrar personaje</button></div>
 <div class="pj">
 <select id="sPj" aria-label="Personaje"></select>
-<button type="button" id="bDel" hidden>Borrar</button>
-<button type="button" id="bMeta" data-open="pMeta">Meta</button>
+<button type="button" id="bMeta" data-open="pMeta">Objetivo</button>
 </div>
 <form id="fPj" hidden>
 <label class="w"><span id="lPj">Nombre del personaje</span><input name="nombre" maxlength="30" required></label>
@@ -97,30 +114,27 @@ form [hidden]{display:none}
 </form>
 <div class="panel" id="pMeta" hidden style="margin:0 0 10px">
 <form id="fMeta">
-<label class="w">Mi meta<input name="meta" maxlength="60" placeholder="Ej. Criar un Garchomp 6x31"></label>
-<button class="w go">Guardar meta</button>
-<button type="button" class="w" id="bLogro" hidden>✓ Ya la cumplí</button>
+<label class="w">Mi objetivo<input name="meta" maxlength="60" placeholder="Ej. Criar un Garchomp 6x31"></label>
+<button class="w go">Guardar objetivo</button>
+<button type="button" class="w" id="bLogro" hidden>✓ Ya lo cumplí</button>
 </form>
-<h3 id="hLogros" hidden>Metas logradas</h3>
+<h3 id="hLogros" hidden>Objetivos logrados</h3>
 <ul id="lLogros"></ul>
 </div>
 <div class="sum">
-<button type="button" data-open="pYen"><span>Pokéyenes ✎</span><b id="sBal">$0</b></button>
+<button type="button" data-open="pYen"><span>Pokéyenes</span><b id="sBal">$0</b></button>
 <button type="button" data-open="pSes"><span>Racha ✎</span><b id="sRacha">0 días</b></button>
 </div>
 <div class="panel" id="pYen" hidden>
-<form id="fYen"><label class="w">Mis Pokéyenes ($)<input name="monto" type="number" min="0" required></label><button class="w go">Guardar</button></form>
-<h3>Ganado o perdido por día</h3>
-<ul id="lYen"></ul>
+<form id="fYen"><label class="w">¿Cuánto tienes? ($)<input name="monto" type="number" min="0" required></label><button class="w go">Guardar</button></form>
 </div>
 <div class="panel" id="pSes" hidden>
 <p id="rInfo"></p>
 <button type="button" class="go" id="bJugue" style="width:100%">Hoy jugué</button>
 </div>
 <p id="msg" role="status">Cargando tus datos…</p>
-<select id="sMenu" aria-label="Sección"></select>
-<nav hidden>
-<button data-tab="dia" aria-selected="true">Inicio</button><button data-tab="riego">Farmeo de bayas</button><button data-tab="farms">Farms</button><button data-tab="crianza">Crianza</button><button data-tab="dinero">Dinero</button>
+<nav>
+<button data-tab="dia" aria-selected="true">Inicio</button><button data-tab="riego">Farmeo de bayas</button><button data-tab="farms">Farmeo de items</button><button data-tab="gym">Líderes de Gimnasio</button><button data-tab="crianza">Crianza</button><button data-tab="dinero">Gastos e ingresos</button>
 </nav>
 
 <section id="dia">
@@ -134,11 +148,12 @@ form [hidden]{display:none}
 <details style="margin-top:24px"><summary>Historial de actividades</summary>
 <div class="fecha"><label>Día<select id="hD"></select></label><label>Mes<select id="hM"></select></label><label>Año<select id="hA"></select></label></div>
 <ul id="lHist"></ul></details>
+
 </section>
 
 <section id="riego" hidden>
 <ul id="lRiego"></ul>
-<h2>Sembrar</h2>
+<details id="dSem" open><summary id="tSem">Sembrar</summary>
 <form id="fRiego">
 <label class="w" id="lRep" hidden>Volver a plantar<select id="sRep"></select></label>
 <label>Planta o baya<input name="nombre" placeholder="Ej. Gracidea, Leppa" required></label>
@@ -150,45 +165,51 @@ form [hidden]{display:none}
 <button class="w go">Guardar cultivo</button>
 </form>
 <p><small>Marca cada riego al hacerlo; la hora del siguiente se calcula desde el último que marcaste. Esta página no envía notificaciones.</small></p>
+</details>
 <h2>Resumen</h2>
 <select id="sPer" aria-label="Periodo del resumen"><option value="sem">Por semana</option><option value="mes">Por mes</option></select>
 <ul id="lMes" style="margin-top:8px"></ul>
 </section>
 
+<section id="gym" hidden><h2>Líderes de Gimnasio</h2><div id="lGym"></div></section>
+
 <section id="farms" hidden>
-<ul id="lResumen"></ul>
 <h2>Registrar un farmeo</h2>
 <form id="fFarm">
-<label class="w">Farm<input name="nombre" list="farms_" placeholder="Ej. Gimnasios, Pickup, bayas" required></label>
+<label class="w">Ítem<input name="nombre" list="farms_" placeholder="Ej. Pepita, Perla" required></label>
 <datalist id="farms_"></datalist>
-<label>Ganancia ($)<input name="monto" type="number" min="0" required></label>
-<label>Minutos<input name="min" type="number" min="1"></label>
+<label>Piezas<input name="pz" type="number" min="1" step="1" required></label>
+<label>Valor por pieza ($)<input name="valor" type="number" min="0" required></label>
+<b class="w" id="fTot" style="grid-column:1/-1">Valor total: $0</b>
 <button class="w go">Guardar farmeo</button>
 </form>
-<h2>Historial</h2><ul id="lFarm"></ul>
+<details style="margin-top:16px"><summary>Historial</summary><ul id="lFarm"></ul></details>
+<h2>Resumen</h2>
+<select id="sPerI" aria-label="Periodo del resumen de ítems"><option value="sem">Por semana</option><option value="mes">Por mes</option></select>
+<ul id="lResI" style="margin-top:8px"></ul>
 </section>
 
 <section id="crianza" hidden>
-<h2 style="margin-top:0">Nuevo Pokémon criado</h2>
-<form id="fCria">
-<label>Pokémon<input name="nombre" placeholder="Ej. Garchomp" required></label>
-<label>IVs logrados<select name="ivs" required><option value="">Elige</option><option>1x31</option><option>2x31</option><option>3x31</option><option>4x31</option><option>5x31</option><option>6x31</option></select></label>
-<label>Objetos para IVs (cantidad)<input name="obj" type="number" min="0" step="1"></label>
-<label>Precio de cada uno ($)<input name="pObj" type="number" min="0"></label>
-<label>Piedras eternas (cantidad)<input name="pie" type="number" min="0" step="1"></label>
-<label>Precio de cada una ($)<input name="pPie" type="number" min="0"></label>
-<label>Padres comprados ($)<input name="padres" type="number" min="0"></label>
-<label>Otros gastos ($)<input name="otros" type="number" min="0"></label>
-<b class="w" id="cTot">Total: $0</b>
-<button class="w go">Guardar Pokémon</button>
+<h2 style="margin-top:0">¿Qué quiero criar?</h2>
+<p><small>Marca las estadísticas que quieres en 31.</small></p>
+<form id="fObj"><div class="w ivs"><label><input type="checkbox" name="meta_iv" value="0">PS</label><label><input type="checkbox" name="meta_iv" value="1">Ataque</label><label><input type="checkbox" name="meta_iv" value="2">Defensa</label><label><input type="checkbox" name="meta_iv" value="3">At. Esp.</label><label><input type="checkbox" name="meta_iv" value="4">Def. Esp.</label><label><input type="checkbox" name="meta_iv" value="5">Velocidad</label></div></form>
+<ul id="lPlan"></ul>
+<h2>Pokémon que ya tengo</h2>
+<form id="fPoke">
+<label>Pokémon<input name="nombre" placeholder="Ej. Gible" required></label>
+<label>Sexo<select name="sexo"><option>♀</option><option>♂</option><option>Ditto</option></select></label>
+<p class="w" style="margin:0"><small>IVs en 31:</small></p><div class="w ivs"><label><input type="checkbox" name="iv" value="0">PS</label><label><input type="checkbox" name="iv" value="1">Ataque</label><label><input type="checkbox" name="iv" value="2">Defensa</label><label><input type="checkbox" name="iv" value="3">At. Esp.</label><label><input type="checkbox" name="iv" value="4">Def. Esp.</label><label><input type="checkbox" name="iv" value="5">Velocidad</label></div>
+<button class="w go">Agregar</button>
 </form>
-<p><small>El total aparece como gasto en Dinero; no lo anotes dos veces. Tus Pokéyenes de arriba los actualizas tú.</small></p>
-<h2>Mis Pokémon criados</h2>
-<ul id="lCria"></ul>
+<ul id="lPoke"></ul>
+<p><small>Cada cría consume a los dos padres. Deben ser de sexo opuesto (o uno Ditto) y compartir grupo huevo; la app no revisa el grupo huevo. No incluye naturaleza.</small></p>
 </section>
 
 <section id="dinero" hidden>
-<h2 style="margin-top:0">Nuevo movimiento</h2>
+<h2 style="margin-top:0">Gastos e ingresos</h2>
+<p><b id="sBal2">$0</b></p>
+<details><summary>Resumen por día</summary><ul id="lDias"></ul></details>
+<h2>Nuevo movimiento</h2>
 <form id="fDin">
 <label>Tipo<select name="tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
 <label>Monto ($)<input name="monto" type="number" min="1" required></label>
@@ -196,7 +217,7 @@ form [hidden]{display:none}
 <button class="w go">Guardar</button>
 </form>
 <h2>Movimientos</h2>
-<p><small>Tus farmeos y crianzas ya cuentan aquí; no los anotes dos veces.</small></p>
+<p><small>Los farmeos de ítems no se suman aquí.</small></p>
 <ul id="lDin"></ul>
 </section>
 
@@ -236,13 +257,15 @@ function renderPj(){
     ...ids.map(id=>el("option",{value:id,textContent:cap(pjName(id)),selected:id===cur})),el("option",{value:"_new",textContent:"+ Añadir personaje"}));
 }
 function pick(id){cur=id;try{localStorage.setItem(KEY+"-pj",id)}catch(e){}$("sPj").blur();render()}
+$("bAj").onclick=()=>{const p=$("pAj");p.hidden=!p.hidden;$("bAj").setAttribute("aria-expanded",!p.hidden);document.querySelector("main").classList.toggle("aj",!p.hidden)};
+$("bBk").onclick=()=>$("dBk").hidden=!$("dBk").hidden;
 $("sPj").onchange=e=>{const v=e.target.value;
   if(v==="_new"){e.target.value=pjIds().length?cur:"";e.target.blur();openPj()}else if(v)pick(v)};
 function openPj(){$("fPj").hidden=false;const i=$("fPj").elements.nombre;i.value="";i.focus()}
 $("bDel").onclick=()=>{
   if(!ready)return;const b=$("bDel");
-  if(b.textContent!=="¿Seguro?"){b.textContent="¿Seguro?";setTimeout(()=>b.textContent="Borrar",3000);return}
-  b.textContent="Borrar";const pj=cur;
+  if(b.textContent!=="¿Seguro?"){b.textContent="¿Seguro?";setTimeout(()=>b.textContent="Borrar personaje",3000);return}
+  b.textContent="Borrar personaje";const pj=cur;
   Object.keys(items).filter(id=>{const v=items[id];return v.k==="pj"?id===(pj==="main"?"pj-main":pj):(v.p||"main")===pj}).forEach(remove);
 };
 $("bCan").onclick=()=>$("fPj").hidden=true;
@@ -275,14 +298,16 @@ function calendario(tasks){
 ["hD","hM","hA"].forEach(id=>$(id).onchange=e=>{
   const a=Number($("hA").value),m=Number($("hM").value),d=Math.min(Number($("hD").value),new Date(a,m,0).getDate());
   sel=a+"-"+m+"-"+d;e.target.blur();render()});
-$("bAj").onclick=()=>{const p=$("pAj");p.hidden=!p.hidden;$("bAj").setAttribute("aria-expanded",!p.hidden)};
 
+const plegados=new Set();try{JSON.parse(localStorage.getItem(KEY+"-min")||"[]").forEach(x=>plegados.add(x))}catch(e){}
+const abiertas=new Set();
+let saldoActual=0;
 function render(){
   renderPj();
   $("titulo").textContent=pjIds().length?"Diario de "+cap(pjName(cur)):"Diario del entrenador";
   const now=Date.now(), today=day();
   const mt=(items["meta-"+cur]||{}).meta;
-  $("bMeta").textContent=cap(mt)||"Meta";$("bMeta").classList.toggle("hay",!!mt);
+  $("bMeta").textContent=cap(mt)||"Objetivo";$("bMeta").classList.toggle("hay",!!mt);
   const logros=all("logro");
   $("bLogro").hidden=!mt;$("hLogros").hidden=!logros.length;
   fill("lLogros",logros.reverse().map(x=>el("li",{},info(x.nombre,"Lograda: "+when(x.at)),delBtn(x.id))),"");
@@ -310,14 +335,22 @@ function render(){
       c.disabled=on?i!==k-1:i!==k;
       return el("label",{},c,el("span",{textContent:"Riego "+(i+1)+" · "+(on?"hecho "+when(done[i]):when(plan(i)))}));
     });
-    return el("li",{className:"plot"+(late||ripe?" due":"")},
+    const min=plegados.has(p.id);
+    if(min&&(ripe||late))cd.textContent=ripe?"¡Lista para cosechar!":"¡Toca regar!";
+    const li=el("li",{className:"plot"+(late||ripe?" due":"")+(min?" min":"")},
       el("div",{className:"head"},info(p.nombre,
         "Plantada: "+when(p.at),
         ripe?"¡Lista para cosechar!":late?"¡Toca el riego "+(k+1)+"!":k<n?"Falta para el riego "+(k+1)+":":"Falta para la cosecha:"),delBtn(p.id)),
       cd,
       el("div",{className:"riegos"},...rows,el("small",{textContent:"Cosecha estimada: "+when(harvest)})),...cosechar(p,ripe||k>=n));
+    li.onclick=e=>{if(e.target.closest("button,input,label"))return;
+      plegados.has(p.id)?plegados.delete(p.id):plegados.add(p.id);
+      try{localStorage.setItem(KEY+"-min",JSON.stringify([...plegados]))}catch(e){}render()};
+    return li;
   }),"");
-  $("prox").hidden=!enCurso.length;
+  const ocupado=plots.length>0;
+  if(ready&&$("dSem").dataset.o!==cur+ocupado){$("dSem").dataset.o=cur+ocupado;$("dSem").open=!ocupado}
+    $("prox").hidden=!enCurso.length;
   $("prox").replaceChildren(...enCurso.sort((a,b)=>a.harvest-b.harvest).map(c=>{
     const av=Math.max(0,Math.min(100,Math.floor((now-c.at)/(c.harvest-c.at)*100)));
     const riel=el("span",{className:"riel"},el("i",{}));riel.firstChild.style.width=av+"%";
@@ -336,12 +369,34 @@ function render(){
   const claves=Object.keys(guardadas).sort();
   $("lRep").hidden=!claves.length;
   if(document.activeElement!==$("sRep"))$("sRep").replaceChildren(el("option",{value:"",textContent:"Elige una guardada"}),...claves.map(c=>el("option",{value:c,textContent:cap(guardadas[c].nombre)})));
-  const tot={};farms.forEach(f=>{const t=tot[f.nombre]||(tot[f.nombre]={g:0,n:0,gm:0,m:0});t.g+=f.monto;t.n++;if(f.min){t.gm+=f.monto;t.m+=f.min}});
-  fill("lResumen",Object.entries(tot).sort((a,b)=>b[1].g-a[1].g).map(([n,t])=>el("li",{},info(n,t.n+" registro(s)"+(t.m?" · "+money(t.gm/t.m*60)+" por hora":"")),el("b",{textContent:money(t.g)}))),
-    "Aquí verás cuánto deja cada farm.");
+  const tot={};farms.forEach(f=>{const t=tot[f.nombre]||(tot[f.nombre]={g:0,pz:0});t.g+=f.monto;t.pz+=f.pz||0});
   $("farms_").replaceChildren(...Object.keys(tot).map(n=>el("option",{value:n})));
   const rev=a=>a.slice().reverse().slice(0,100);
-  fill("lFarm",rev(farms).map(f=>el("li",{},info(f.nombre,when(f.at)+(f.min?" · "+f.min+" min":"")),el("b",{className:"plus",textContent:"+"+money(f.monto)}),delBtn(f.id))),"Todavía no hay farmeos.");
+  const valorDe=f=>f.pz?f.pz*f.valor:f.monto;
+  fill("lFarm",rev(farms).map(f=>el("li",{},info(f.nombre,(f.pz?f.pz+" × "+money(f.valor)+" · ":"")+when(f.at)),el("b",{textContent:money(valorDe(f))}),delBtn(f.id))),"Todavía no hay farmeos.");
+  const per2=$("sPerI").value, G={};
+  farms.forEach(f=>{const d=new Date(f.at);d.setHours(0,0,0,0);
+    if(per2==="mes")d.setDate(1);else d.setDate(d.getDate()-(d.getDay()+6)%7);
+    const titulo=per2==="mes"?d.toLocaleDateString("es-MX",{month:"long",year:"numeric"}):"Semana del "+d.toLocaleDateString("es-MX",{day:"numeric",month:"short"});
+    const g=G[d.getTime()]||(G[d.getTime()]={t:d.getTime(),titulo,l:{}}), k=cap(f.nombre.trim()), v=g.l[k]||(g.l[k]={veces:0,pz:0,total:0});
+    v.veces++;v.pz+=f.pz||0;v.total+=valorDe(f)});
+  fill("lResI",Object.values(G).sort((a,b)=>b.t-a.t).map(g=>el("li",{},info(g.titulo,...Object.entries(g.l).sort((a,b)=>b[1].total-a[1].total)
+    .map(([k,v])=>k+": "+v.pz+" pzas · "+v.veces+" farmeo(s) · "+money(v.total))))),"Aquí verás cuánto farmeas.");
+  const LIDERES={Kanto:"Brock,Misty,Tte. Surge,Erika,Koga,Sabrina,Blaine,Giovanni",
+    Johto:"Pegaso,Antón,Blanca,Morti,Aníbal,Yasmina,Fredo,Débora",Hoenn:"Petra,Marcial,Erico,Candela,Norman,Alana,Vito y Leti,Galano",
+    Sinnoh:"Roco,Gardenia,Brega,Mananti,Fantina,Acerón,Inverna,Lectro",Teselia:"Millo / Zeo / Maíz,Aloe,Camus,Camila,Yakón,Gerania,Junco,Lirio / Iris"};
+  $("lGym").replaceChildren(...Object.entries(LIDERES).map(([r,txt])=>{
+    const lista=txt.split(",").map(n=>{const id="g-"+cur+"-"+r+"-"+n.replace(/[^A-Za-z]/g,"");return {n,id,on:!!(items[id]&&items[id].hecho)}});
+    const hechos=lista.filter(x=>x.on).length, abierta=abiertas.has(r);
+    const marcar=(xs,v)=>{if(!ready)return;if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();render();return}
+      xs.forEach(x=>put(x.id,{k:"gym",p:cur,hecho:v,at:Date.now()}))};
+    const todos=check("Todos los líderes de "+r,hechos===lista.length,()=>marcar(lista,hechos!==lista.length));
+    const b=el("button",{type:"button",textContent:r});b.setAttribute("aria-expanded",abierta);
+    b.onclick=()=>{abierta?abiertas.delete(r):abiertas.add(r);render()};
+    const caja=el("div",{className:"caja"},b,todos), pct=hechos/lista.length*100;
+    caja.style.background="linear-gradient(90deg,#22a35a "+pct+"%,var(--card) "+pct+"%)";
+    return el("div",{className:"reg"},caja,el("div",{className:"lids",hidden:!abierta},...lista.map(x=>{
+      const l=el("button",{type:"button",className:x.on?"go":"",textContent:x.n});l.setAttribute("aria-pressed",x.on);l.onclick=()=>marcar([x],!x.on);return l})))}));
   const jugados=new Set(all("racha").concat(all("ses")).map(x=>x.dia));
   const d=new Date();if(!jugados.has(day(d)))d.setDate(d.getDate()-1);
   let racha=0;while(jugados.has(day(d))){racha++;d.setDate(d.getDate()-1)}
@@ -349,23 +404,18 @@ function render(){
   $("sRacha").textContent=dias(racha);
   $("rInfo").textContent="Llevas "+dias(racha)+" seguidos. Has jugado "+dias(jugados.size)+" en total.";
   $("bJugue").disabled=jugados.has(today);$("bJugue").textContent=jugados.has(today)?"Hoy ya cuenta":"Hoy jugué";
-  const porDia={};all("yenh").forEach(x=>{const v=porDia[x.dia]||(porDia[x.dia]={at:x.at,d:0});v.d+=x.delta;v.at=x.at});
-  const ult=Object.values(porDia).sort((a,b)=>b.at-a.at).slice(0,7), max=Math.max(1,...ult.map(v=>Math.abs(v.d)));
-  fill("lYen",ult.map(v=>{const t=el("div",{className:"t"},el("small",{textContent:new Date(v.at).toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"})+" · "+(v.d<0?"perdiste ":"ganaste ")+money(Math.abs(v.d))}),el("i",{className:"yb"}));
-    const b=t.lastChild;b.style.width=Math.abs(v.d)/max*100+"%";b.style.background=v.d<0?"#e0484d":"#22a35a";return el("li",{},t)}),"Desde tu segunda actualización verás aquí los cambios.");
   const crias=all("cria");
-  const rows=[];
-  ["6x31","5x31","4x31","3x31","2x31","1x31",""].forEach(iv=>{
-    const g=crias.filter(c=>(c.ivs||"")===iv).reverse();if(!g.length)return;
-    rows.push(el("h3",{textContent:(iv||"Sin IVs anotados")+" ("+g.length+")"}));
-    g.forEach(c=>rows.push(el("li",{},info(c.nombre,
-      c.obj+" objetos IV: "+money(c.obj*c.pObj),c.pie+" piedras eternas: "+money(c.pie*c.pPie),
-      "Padres: "+money(c.padres)+" · Otros: "+money(c.otros),when(c.at)),el("b",{className:"minus",textContent:money(c.monto)}),delBtn(c.id))));
-  });
-  fill("lCria",rows,"Aquí se guardan tus Pokémon criados, ordenados por IVs.");
-  const money_=movs.concat(crias.map(c=>({...c,tipo:"gasto",nombre:"Crianza: "+c.nombre+(c.ivs?" "+c.ivs:"")})),farms.map(f=>({...f,tipo:"ingreso",nombre:"Farm: "+f.nombre}))).sort((a,b)=>a.at-b.at);
+  planear();
+  const money_=movs.concat(crias.map(c=>({...c,tipo:"gasto",nombre:"Crianza: "+c.nombre+(c.ivs?" "+c.ivs:"")})),[]).sort((a,b)=>a.at-b.at);
   fill("lDin",rev(money_).map(m=>el("li",{},info(m.nombre,when(m.at)),el("b",{className:m.tipo==="gasto"?"minus":"plus",textContent:(m.tipo==="gasto"?"-":"+")+money(m.monto)}),delBtn(m.id))),"Sin movimientos.");
-  $("sBal").textContent=money((items["yen-"+cur]||{}).monto||0);
+  const base=items["yen-"+cur]||{monto:0,at:0};
+  const saldo=money_.reduce((t,m)=>m.at>base.at?t+(m.tipo==="gasto"?-1:1)*m.monto:t,base.monto);
+  $("sBal").textContent=money(saldo);$("sBal2").textContent="Tienes: "+money(saldo);saldoActual=saldo;
+
+  const porDia={};const anota=(at,v)=>{const x=new Date(at);x.setHours(0,0,0,0);porDia[x.getTime()]=(porDia[x.getTime()]||0)+v};
+  all("yenh").forEach(x=>anota(x.at,x.delta));movs.forEach(m=>anota(m.at,(m.tipo==="gasto"?-1:1)*m.monto));
+  fill("lDias",Object.entries(porDia).sort((a,b)=>b[0]-a[0]).map(([t,v])=>el("li",{},info(new Date(Number(t)).toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),v<0?"Perdiste":"Ganaste"),
+    el("b",{className:v<0?"minus":"plus",textContent:money(v)}))),"Aquí verás cuánto ganas o pierdes cada día.");
 }
 
 const fail=()=>{$("msg").textContent="No se pudo guardar el último cambio. Revisa tu conexión e inténtalo de nuevo."};
@@ -428,18 +478,56 @@ $("sRep").onchange=e=>{
 
 
 setInterval(()=>{let fin=false;document.querySelectorAll("[data-until]").forEach(e=>{const left=e.dataset.until-Date.now();e.textContent=clock(left);if(left<=0)fin=true});if(fin)render()},1000);
-form("fFarm",f=>({k:"farm",monto:num(f.monto),min:num(f.min)}));
-const cost=f=>num(f.obj)*num(f.pObj)+num(f.pie)*num(f.pPie)+num(f.padres)+num(f.otros);
-const showTot=()=>$("cTot").textContent="Total: "+money(cost(Object.fromEntries(new FormData($("fCria")))));
-$("fCria").addEventListener("input",showTot);
-$("fCria").addEventListener("reset",()=>setTimeout(showTot));
-form("fCria",f=>({k:"cria",ivs:f.ivs,obj:num(f.obj),pObj:num(f.pObj),pie:num(f.pie),pPie:num(f.pPie),padres:num(f.padres),otros:num(f.otros),monto:cost(f)}));
+form("fFarm",f=>({k:"farm",pz:num(f.pz),valor:num(f.valor),monto:num(f.pz)*num(f.valor)}));
+const gan=()=>{const f=$("fFarm").elements;$("fTot").textContent="Valor total: "+money(num(f.pz.value)*num(f.valor.value))};
+$("fFarm").addEventListener("input",gan);$("fFarm").addEventListener("reset",()=>setTimeout(gan));
+const ST=['PS', 'Ataque', 'Defensa', 'At. Esp.', 'Def. Esp.', 'Velocidad'], OB=['Pesa Recia', 'Brazal Recio', 'Cinto Recio', 'Lente Recia', 'Banda Recia', 'Franja Recia'];
+function armar(S,usados){
+  const tengo=all("poke").filter(p=>!usados.has(p.id)&&S.every(i=>p.ivs.includes(i))).sort((a,b)=>a.ivs.length-b.ivs.length)[0];
+  if(tengo)return {S,poke:tengo,usados:new Set(usados).add(tengo.id),m:0};
+  if(S.length===1)return {S,usados,m:1};
+  let mejor;
+  for(const a of S)for(const b of S){if(a>=b)continue;
+    const A=armar(S.filter(i=>i!==a),usados), B=armar(S.filter(i=>i!==b),A.usados);
+    const x=A.poke&&A.poke.sexo, y=B.poke&&B.poke.sexo, choque=x&&x===y;
+    const m=A.m+B.m+(choque?.5:0);
+    if(!mejor||m<mejor.m)mejor={S,A,B,a,b,choque,usados:B.usados,m};
+    if(!m)return mejor;
+  }
+  return mejor;
+}
+let cache={};
+function planear(){
+  const S=[...document.querySelectorAll("[name=meta_iv]:checked")].map(c=>Number(c.value));
+  const pokes=all("poke");
+  fill("lPoke",pokes.map(p=>el("li",{},info(p.nombre+" "+p.sexo,p.ivs.map(i=>ST[i]).join(", ")),delBtn(p.id))),"Agrega los que ya tienes.");
+  const clave=cur+S+JSON.stringify(pokes)+JSON.stringify(all("paso"));if(cache.clave===clave)return;cache.clave=clave;
+  if(S.length<2){fill("lPlan",[],"Marca 2 o más para ver los pasos.");return}
+  const pasos=[],faltan=[];let n=0;
+  const nombres=x=>x.map(i=>ST[i]).join(" + ");
+  (function ver(t){
+    if(t.poke)return t.poke.nombre+(t.poke.nombre===t.poke.sexo?"":" "+t.poke.sexo);
+    if(!t.A){faltan.push(ST[t.S[0]]);return "el 1x31 en "+ST[t.S[0]]+" (falta)"}
+    const a=ver(t.A), b=ver(t.B), num_=++n;
+    const pid="ps-"+cur+"-"+S.join("")+"-"+num_+"-"+t.S.join(""), on=!!(items[pid]&&items[pid].hecho);
+    pasos.push(el("li",{className:on?"done":""},check("Paso "+num_+" hecho",on,()=>put(pid,{k:"paso",p:cur,hecho:!on,at:Date.now()})),info("Paso "+num_+": Cría "+num_+" ("+t.S.length+"x31)",
+      a+" con "+OB[t.b],"+ "+b+" con "+OB[t.a],"Sale: "+nombres(t.S),...(t.choque?["Ojo: mismo sexo, cambia uno"]:[]))));
+    return "Cría "+num_;
+  })(armar(S,new Set()));
+  if(!pasos.length)pasos.push(el("li",{},info("Ya lo tienes","Uno de tus Pokémon cumple esos IVs.")));
+  faltan.reverse().forEach(x=>{const tengo=sexo=>{const b=el("button",{type:"button",textContent:"Tengo "+sexo});
+    b.onclick=()=>{const at=Date.now();put("pk-"+at.toString(36),{k:"poke",p:cur,nombre:"1x31 "+x,sexo,ivs:[ST.indexOf(x)],at})};return b};
+    pasos.unshift(el("li",{},info("Falta 1x31 en "+x),tengo("♀"),tengo("♂")))});
+  fill("lPlan",pasos,"");
+}
+$("fObj").onchange=()=>render();
+form("fPoke",f=>({k:"poke",sexo:f.sexo,ivs:[...document.querySelectorAll("[name=iv]:checked")].map(c=>Number(c.value))}));
 $("fYen").addEventListener("submit",e=>{
   e.preventDefault();if(!ready)return;
-  const monto=num(e.target.elements.monto.value), antes=items["yen-"+cur], now=Date.now();
+  const monto=num(e.target.elements.monto.value), now=Date.now();
   if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();return}
-  if(antes&&monto!==antes.monto)put("yh-"+now.toString(36),{k:"yenh",p:cur,dia:day(),at:now,delta:monto-antes.monto});
-  put("yen-"+cur,{k:"yen",p:cur,monto,at:now});
+  if(items["yen-"+cur]||saldoActual){if(monto!==saldoActual)put("yh-"+now.toString(36),{k:"yenh",p:cur,dia:day(),at:now,delta:monto-saldoActual})}
+  put("yen-"+cur,{k:"yen",p:cur,monto,at:Date.now()});$("pYen").hidden=true;
   e.target.reset();
 });
 $("fMeta").addEventListener("submit",e=>{
@@ -456,24 +544,24 @@ $("bLogro").onclick=()=>{
 };
 $("prox").onclick=()=>document.querySelector('[data-tab="riego"]').click();
 const tabs=[...document.querySelectorAll("nav button")];
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");
+  if(b&&b!==tabs[0]&&b.getAttribute("aria-selected")==="true"){e.stopPropagation();tabs[0].click()}},true);
 const activa=()=>tabs.findIndex(b=>b.getAttribute("aria-selected")==="true");
 function irA(i){const b=tabs[i];if(!b)return;
   $(b.dataset.tab).style.setProperty("--de",i>activa()?"40px":"-40px");b.click();
   if(b.scrollIntoView)b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}
-$("sMenu").replaceChildren(...tabs.map((b,i)=>el("option",{value:i,textContent:b.textContent})));
-$("sMenu").onchange=e=>irA(Number(e.target.value));
-tabs.forEach((b,i)=>b.addEventListener("click",()=>$("sMenu").value=String(i)));
 let ini=null;
 document.addEventListener("touchstart",e=>{ini=e.touches.length===1&&!e.target.closest("nav,input,select,textarea")?e.touches[0]:null},{passive:true});
 document.addEventListener("touchend",e=>{if(!ini)return;
   const dx=e.changedTouches[0].clientX-ini.clientX, dy=e.changedTouches[0].clientY-ini.clientY;ini=null;
   if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))irA(activa()+(dx<0?1:-1))},{passive:true});
 $("bAdd").onclick=()=>{$("fDia").hidden=!$("fDia").hidden;if(!$("fDia").hidden)$("fDia").elements.nombre.focus()};
+$("sPerI").onchange=()=>{$("sPerI").blur();render()};
 $("sPer").onchange=()=>{$("sPer").blur();render()};
 $("bJugue").onclick=()=>{if(!ready)return;
   if(!pjIds().length){$("msg").textContent="Primero añade tu personaje.";openPj();return}
   put("r-"+cur+"-"+day(),{k:"racha",p:cur,dia:day(),at:Date.now()})};
-const KINDS=["tarea","baya","farm","mov","cria","pj","ses","yen","meta","logro","siembra","yenh","racha","hist"];
+const KINDS=["tarea","baya","farm","mov","cria","pj","ses","yen","meta","logro","siembra","yenh","racha","hist","gym","poke","paso"];
 $("bExp").onclick=()=>{if(!ready)return;if(!Object.keys(items).length){$("bk").value="";$("bkMsg").textContent="Aquí todavía no hay datos guardados.";return}$("bk").value=JSON.stringify(items);
   const manual=()=>{$("bk").select();$("bkMsg").textContent="Mantén presionado el texto y cópialo."};
   try{navigator.clipboard.writeText($("bk").value).then(()=>$("bkMsg").textContent="Respaldo copiado.",manual)}catch(e){manual()}};
@@ -486,7 +574,7 @@ $("bImp").onclick=async()=>{if(!ready)return;let list;
   catch(e){$("bkMsg").textContent="No se restauró todo. Toca Restaurar otra vez."}};
 form("fDin",f=>({k:"mov",tipo:f.tipo,monto:num(f.monto)}));
 
-function useLocal(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;$("msg").textContent="Guardando solo en este dispositivo.";render()}
+function useLocal(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;render()}
 async function start(){
   render();
   try{
