@@ -95,9 +95,13 @@ details>summary::-webkit-details-marker{display:none}details[open]>summary{backg
 </style>
 </head>
 <body>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
 <main>
 <div class="top"><h1 id="titulo">Diario del entrenador</h1><button type="button" id="bAj" aria-label="Ajustes" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
-<div id="pAj" hidden><button type="button" id="bBk">Backup</button>
+<div id="pAj" hidden><button type="button" id="bLog">Iniciar sesión con Google</button>
+<button type="button" id="bBk">Backup</button>
 <div id="dBk" hidden>
 <p><small>Aquí toca Copiar backup y guarda el texto. En la otra página pégalo y toca Restaurar.</small></p>
 <textarea id="bk" rows="5" style="width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px" aria-label="Texto del respaldo"></textarea>
@@ -577,17 +581,42 @@ form("fDin",f=>({k:"mov",tipo:f.tipo,monto:num(f.monto)}));
 function useLocal(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;render()}
 async function start(){
   render();
+  const yaSync=localStorage.getItem(KEY+"-uid");
+  const sinNube=()=>{if(yaSync){$("msg").textContent="No se pudo conectar con la nube. Abre la app con internet."}else useLocal()};
+  if(!window.firebase)return sinNube();
   try{
-    const db=window.claude&&await window.claude.use("db"), user=window.claude&&await window.claude.use("user");
-    const uid=db&&user&&await user.id();
-    if(!uid)return useLocal();
-    col=db.collection("data/users/"+uid);
-    const timer=setTimeout(()=>{$("msg").textContent="Tarda en cargar. Espera un momento antes de anotar."},10000);
-    col.onSnapshot(s=>{
-      if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
-      clearTimeout(timer);items={};s.docs.forEach(d=>items[d.id]={...d.data()});ready=true;$("msg").textContent="";render();
-    },()=>{clearTimeout(timer);$("msg").textContent="No se pudieron cargar tus datos. Vuelve a abrir la página."});
-  }catch(e){col=null;useLocal()}
+    firebase.initializeApp({apiKey:"AIzaSyDPTb5colyzl43cSEXkQ6NXBxrQcmKgN5c",authDomain:"pokediario.firebaseapp.com",projectId:"pokediario",
+      storageBucket:"pokediario.firebasestorage.app",messagingSenderId:"40783245716",appId:"1:40783245716:web:b64029468e0ca2af6e5f81"});
+    const auth=firebase.auth(), db=firebase.firestore();
+    db.settings({ignoreUndefinedProperties:true,merge:true});
+    await db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    let dentro=false;
+    $("bLog").onclick=async()=>{
+      if(auth.currentUser){localStorage.removeItem(KEY+"-uid");await auth.signOut();return}
+      try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+      catch(e){$("msg").textContent="No se pudo iniciar sesión ("+e.code+")."}
+      $("bAj").click()};
+    auth.onAuthStateChanged(async u=>{
+      if(!u){if(dentro)return location.reload();$("bLog").textContent="Iniciar sesión con Google";useLocal();
+        $("msg").textContent="Inicia sesión en Ajustes para sincronizar.";return}
+      dentro=true;ready=false;items={};$("bLog").textContent="Cerrar sesión ("+u.email+")";$("msg").textContent="Sincronizando…";
+      const c=db.collection("data/users/"+u.uid), marca=KEY+"-subido-"+u.uid;
+      try{
+        if(!localStorage.getItem(marca)){
+          const nube=await c.get({source:"server"}), hay=new Set(nube.docs.map(d=>d.id));
+          const locales=Object.entries(JSON.parse(localStorage.getItem(KEY))||{}).filter(([id])=>!hay.has(id));
+          for(const [id,v] of locales)await c.doc(id).set(v);
+          localStorage.setItem(marca,"1");
+        }
+        localStorage.setItem(KEY+"-uid",u.uid);
+        col=c;
+        col.onSnapshot(q=>{
+          if(q.metadata&&q.metadata.fromCache&&!q.docs.length&&navigator.onLine)return;
+          items={};q.docs.forEach(d=>items[d.id]={...d.data()});ready=true;$("msg").textContent="";render();
+        },e=>{$("msg").textContent="No se pudieron cargar tus datos ("+e.code+"). Revisa las reglas de Firestore."});
+      }catch(e){$("msg").textContent="No se pudo sincronizar ("+(e.code||e.message)+"). Revisa Firestore y vuelve a abrir la app."}
+    });
+  }catch(e){col=null;sinNube()}
 }
 start();
 setInterval(()=>{if(!(document.activeElement&&document.activeElement.closest("ul")))render()},30000);
