@@ -92,6 +92,13 @@ main.aj>:not(.top):not(#pAj){display:none}
 .lids{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.lids[hidden]{display:none}
 details>summary{display:block;list-style:none;line-height:40px;min-height:40px;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600;text-align:center;cursor:pointer}
 details>summary::-webkit-details-marker{display:none}details[open]>summary{background:var(--leaf);color:var(--on)}
+@media (min-width:900px){
+main{max-width:1000px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
+nav{flex-wrap:nowrap}nav button{flex:1 1 0}
+section:not([hidden]){columns:2;column-gap:32px}
+section>*{break-inside:avoid}section>h2,section>h3{break-after:avoid;margin-top:0}
+.lids{grid-template-columns:repeat(4,1fr)}
+}
 </style>
 </head>
 <body>
@@ -578,7 +585,7 @@ $("bImp").onclick=async()=>{if(!ready)return;let list;
   catch(e){$("bkMsg").textContent="No se restauró todo. Toca Restaurar otra vez."}};
 form("fDin",f=>({k:"mov",tipo:f.tipo,monto:num(f.monto)}));
 
-function useLocal(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;render()}
+function useLocal(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;$("msg").textContent="";render()}
 async function start(){
   render();
   const yaSync=localStorage.getItem(KEY+"-uid");
