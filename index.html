@@ -699,11 +699,12 @@ function programarAvisos(){
   const futuros=lista.filter(a=>a.at>ahora).sort((a,b)=>a.at-b.at).slice(0,60), nueva=JSON.stringify(lista);
   if(nueva===firma)return;firma=nueva;
   cola=cola.then(async()=>{
+    if(N.createChannel)await N.createChannel({id:"bayas",name:"Cultivos de bayas",description:"Riego y cosecha",importance:5,visibility:1,vibration:true,lights:true});
     let permiso=await N.checkPermissions();
     if(permiso.display!=="granted"&&futuros.length)permiso=await N.requestPermissions();
     const antes=await N.getPending();
     if(antes.notifications.length)await N.cancel({notifications:antes.notifications.map(n=>({id:n.id}))});
-    if(permiso.display==="granted"&&futuros.length)await N.schedule({notifications:futuros.map((a,i)=>({id:i+1,title:a.title,body:a.body,schedule:{at:new Date(a.at),allowWhileIdle:true}}))});
+    if(permiso.display==="granted"&&futuros.length)await N.schedule({notifications:futuros.map((a,i)=>({id:i+1,channelId:"bayas",title:a.title,body:a.body,schedule:{at:new Date(a.at),allowWhileIdle:true}}))});
   }).catch(e=>{firma=null;console.error(e)});
 }
 setInterval(programarAvisos,2000);
