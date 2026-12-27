@@ -1,0 +1,53 @@
+name: APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Preparar proyecto
+        run: |
+          mkdir -p app/www app/assets
+          cp icon-192.png icon-512.png app/www/
+          python3 - <<'PY'
+          import re
+          s = open('index.html', encoding='utf-8').read()
+          # Etapa 1: sin nube ni service worker dentro de la APK
+          s = re.sub(r'<script src="https://www\.gstatic\.com[^>]*></script>\n?', '', s)
+          s = re.sub(r'<script>if\("serviceWorker" in navigator\)[^<]*</script>', '', s)
+          s = s.replace('</head>', '<style>#bLog{display:none!important}</style>\n</head>', 1)
+          open('app/www/index.html', 'w', encoding='utf-8').write(s)
+          PY
+          cd app
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/app@7 @capacitor/local-notifications@7 @capacitor/status-bar@7
+          npm install -D @capacitor/cli@7 @capacitor/assets@3
+          echo '{"appId":"io.github.neikkosaurio.pokediario","appName":"Pokediario","webDir":"www","android":{"adjustMarginsForEdgeToEdge":"force","backgroundColor":"#000000"},"plugins":{"StatusBar":{"style":"DARK","backgroundColor":"#000000","overlaysWebView":false}}}' > capacitor.config.json
+          node -e "require('sharp')('../icon-512.png').resize(1024,1024).png().toFile('assets/logo.png').catch(e=>{console.error(e);process.exit(1)})"
+          npx cap add android
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>|' android/app/src/main/AndroidManifest.xml
+          npx capacitor-assets generate --android --iconBackgroundColor '#1f7a4d' --iconBackgroundColorDark '#1f7a4d' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"0.1.${{ github.run_number }}\"/" android/app/build.gradle
+      - name: Compilar y firmar
+        env:
+          KEY_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEY_B64" || { echo "Falta el secreto KEYSTORE_BASE64"; exit 1; }
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/llave.p12"
+          cd app/android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/llave.p12" \
+            -Pandroid.injected.signing.store.password="$KEY_PASS" \
+            -Pandroid.injected.signing.key.alias=pokediario \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Pokediario.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pokediario-APK
+          path: Pokediario.apk
