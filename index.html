@@ -167,6 +167,12 @@ main :has(+details),#dSem>:last-child,#dinero>h2:first-child{margin-bottom:0!imp
 #dinero h2:has(~details){margin-bottom:8px!important}
 #pMeta ul,#dia ul{margin-top:0;margin-bottom:0}
 #lObj{margin-top:8px}
+@media (max-width:899px){nav button[data-tab=dia]{display:block!important;order:4}nav button{font-size:10px}nav button span{width:40px}}
+nav:has(#bAj[aria-expanded=true]) [data-tab] span{background:none!important}
+.velo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:24px}
+.recado{width:100%;max-width:320px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.recado div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+small.gano{color:var(--leaf)!important;font-weight:600}small.perdio{color:#ff6b6b!important;font-weight:600}
 </style>
 </head>
 <body>
@@ -336,16 +342,21 @@ function renderPj(){
     ...ids.map(id=>el("option",{value:id,textContent:cap(pjName(id)),selected:id===cur})),el("option",{value:"_new",textContent:"+ Añadir personaje"}));
 }
 function pick(id){cur=id;try{localStorage.setItem(KEY+"-pj",id)}catch(e){}$("sPj").blur();render()}
-$("bAj").onclick=()=>{const p=$("pAj");p.hidden=!p.hidden;$("bAj").setAttribute("aria-expanded",!p.hidden);};
+$("bAj").onclick=()=>{$("pAj").hidden=false;$("bAj").setAttribute("aria-expanded",true);};
 $("bBk").onclick=()=>$("dBk").hidden=!$("dBk").hidden;
 $("sPj").onchange=e=>{const v=e.target.value;
   if(v==="_new"){e.target.value=pjIds().length?cur:"";e.target.blur();openPj()}else if(v)pick(v)};
 function openPj(){$("fPj").hidden=false;const i=$("fPj").elements.nombre;i.value="";i.focus()}
+function preguntar(texto,si){
+  const no=el("button",{type:"button",textContent:"No"}), ok=el("button",{type:"button",className:"go",textContent:"Sí"});
+  const f=el("div",{className:"velo"},el("div",{className:"recado"},el("p",{textContent:texto}),el("div",{},no,ok)));
+  f.setAttribute("role","dialog");no.onclick=()=>f.remove();ok.onclick=()=>{f.remove();si()};document.body.append(f);no.focus()}
 $("bDel").onclick=()=>{
-  if(!ready)return;const b=$("bDel");
-  if(b.textContent!=="¿Seguro?"){b.textContent="¿Seguro?";setTimeout(()=>b.textContent="Borrar personaje",3000);return}
-  b.textContent="Borrar personaje";const pj=cur;
-  Object.keys(items).filter(id=>{const v=items[id];return v.k==="pj"?id===(pj==="main"?"pj-main":pj):(v.p||"main")===pj}).forEach(remove);
+  if(!ready)return;const pj=cur;
+  preguntar("¿Borrar este personaje? Se eliminarán todos sus datos y no se puede deshacer.",()=>{
+    const ids=Object.keys(items).filter(id=>{const v=items[id];return v.k==="pj"?id===(pj==="main"?"pj-main":pj):(v.p||"main")===pj});
+    try{const l=JSON.parse(localStorage.getItem(KEY))||{};ids.forEach(id=>delete l[id]);localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}
+    ids.forEach(remove)});
 };
 $("bCan").onclick=()=>$("fPj").hidden=true;
 $("fPj").addEventListener("submit",e=>{
@@ -461,9 +472,10 @@ function render(){
   const fecha=t=>new Date(t).toLocaleDateString(LOC,{day:"2-digit",month:"2-digit",year:"numeric"});
   const agrupa=(G,t,linea)=>{const d=new Date(t).setHours(0,0,0,0);(G[d]||(G[d]=[])).push(linea)};
   const lista=(id,G,vacio)=>fill(id,Object.entries(G).sort((a,b)=>b[0]-a[0]).map(([d,l])=>el("li",{},info(fecha(Number(d)),...l))),vacio);
-  siembras.sort((a,b)=>a.at-b.at).forEach(x=>agrupa(porFecha,x.cos||x.at,x.nombre+quien(x)+": plantaste "+x.n+(x.cos?" · salieron "+x.obt:"")));
+  siembras.sort((a,b)=>a.at-b.at).forEach(x=>agrupa(porFecha,x.cos||x.at,[x.nombre+quien(x)+": plantaste "+x.n+(x.cos?" · salieron "+x.obt:""),!x.cos||x.obt===x.n?"":x.obt>x.n?"gano":"perdio"]));
   const db=calend("b",Object.keys(porFecha).map(Number));
-  fill("lMes",porFecha[db]?[el("li",{},info(fecha(db),...porFecha[db]))]:[],"Sin cultivos este día.");
+  const ficha=porFecha[db]&&info(fecha(db));if(ficha)porFecha[db].forEach(([t,c])=>ficha.append(el("div",{},el("small",{className:"s "+c,textContent:cap(t)}))));
+  fill("lMes",ficha?[el("li",{},ficha)]:[],"Sin cultivos este día.");
   guardadas={};siembras.forEach(x=>{if(x.cfg)guardadas[x.nombre.trim().toLowerCase()]={...x.cfg,nombre:x.nombre}});
   const claves=Object.keys(guardadas).sort();
   $("lRep").hidden=!claves.length;
@@ -526,13 +538,13 @@ function remove(id){delete items[id];render();if(col)col.doc(id).delete().catch(
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.dataset.open){const p=$(t.dataset.open),abrir=p.hidden;$("pYen").hidden=$("pSes").hidden=$("pMeta").hidden=true;p.hidden=!abrir;if(abrir&&t.dataset.open==="pMeta"){$("fMeta").reset()}}
+  if(t.dataset.open){const p=$(t.dataset.open),abrir=p.hidden;$("pYen").hidden=$("pSes").hidden=$("pMeta").hidden=true;p.hidden=!(abrir||t.dataset.open==="pMeta");if(abrir&&t.dataset.open==="pMeta"){$("fMeta").reset()}}
   if(t.dataset.tab){document.querySelectorAll("nav button[data-tab]").forEach(b=>{b.setAttribute("aria-selected",b===t);$(b.dataset.tab).hidden=b!==t})}
   if(t.dataset.del&&ready){
-    if(t.textContent==="¿Borrar?"){const id=t.dataset.del, v=items[id];
+    const id=t.dataset.del;
+    preguntar("¿Borrar este registro?",()=>{const v=items[id];
       if(v&&v.k==="baya"&&items["s-"+id]&&Date.now()<v.at+(v.total||v.cosecha||44)*3600000)remove("s-"+id);
-      remove(id)}
-    else{t.textContent="¿Borrar?";setTimeout(()=>t.textContent="✕",3000)}
+      remove(id)});
   }
 });
 function form(id,make){$(id).addEventListener("submit",e=>{
@@ -649,8 +661,6 @@ $("bMeta").addEventListener("click",()=>{const m=items["meta-"+cur];if(!ready||!
   put("obj-"+cur+"-ant",{k:"obj",p:cur,nombre:m.meta,ord:-1,hecho:0,at:m.at||Date.now()});put("meta-"+cur,{...m,meta:""})});
 
 const tabs=[...document.querySelectorAll("nav button[data-tab]")];
-document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");
-  if(b&&b!==tabs[0]&&b.getAttribute("aria-selected")==="true"){e.stopPropagation();tabs[0].click()}},true);
 const activa=()=>tabs.findIndex(b=>b.getAttribute("aria-selected")==="true");
 function irA(i){const b=tabs[i];if(!b)return;
   $(b.dataset.tab).style.setProperty("--de",i>activa()?"40px":"-40px");b.click();
@@ -709,7 +719,7 @@ async function start(){
         }
         localStorage.setItem(KEY+"-uid",u.uid);
         col=c;
-        col.onSnapshot(q=>{
+        col.onSnapshot({includeMetadataChanges:true},q=>{
           if(q.metadata&&q.metadata.fromCache&&!q.docs.length&&navigator.onLine)return;
           items={};q.docs.forEach(d=>items[d.id]={...d.data()});ready=true;$("msg").textContent="";render();
         },e=>{$("msg").textContent="No se pudieron cargar tus datos ("+e.code+"). Revisa las reglas de Firestore."});
@@ -718,7 +728,7 @@ async function start(){
   }catch(e){col=null;sinNube()}
 }
 $("bAj").addEventListener("click",()=>{$("pMeta").hidden=true});
-document.querySelectorAll("nav [data-tab]").forEach(b=>b.addEventListener("click",()=>{$("pMeta").hidden=true;if(!$("pAj").hidden)$("bAj").click()}));
+document.querySelectorAll("nav [data-tab]").forEach(b=>b.addEventListener("click",()=>{$("pMeta").hidden=true;$("pAj").hidden=true;$("bAj").setAttribute("aria-expanded",false)}));
 // gesto de atrás: vuelve a Inicio y cierra menús
 const fuera=()=>$("dia").hidden||!$("pAj").hidden||!$("pMeta").hidden;
 document.addEventListener("click",()=>{const marcado=history.state&&history.state.sub;
@@ -726,8 +736,8 @@ document.addEventListener("click",()=>{const marcado=history.state&&history.stat
 let volviendo=false;
 window.addEventListener("popstate",()=>{if(volviendo){volviendo=false;if(fuera())history.pushState({sub:1},"");return}
   if(!fuera())return;
-  if(!$("pMeta").hidden)$("bMeta").click();
-  if(!$("pAj").hidden)$("bAj").click();if($("dia").hidden)document.querySelector("nav [data-tab=dia]").click()});
+  $("pMeta").hidden=true;
+  $("pAj").hidden=true;$("bAj").setAttribute("aria-expanded",false);if($("dia").hidden)document.querySelector("nav [data-tab=dia]").click()});
 let firma=null, cola=Promise.resolve();
 function programarAvisos(){
   const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
@@ -751,7 +761,7 @@ function programarAvisos(){
   }).catch(e=>{firma=null;console.error(e)});
 }
 setInterval(programarAvisos,2000);
-if(EN_){const D={"Farmeo de bayas": "Berry farming", "Farmeo de items": "Item farming", "Líderes de Gimnasio": "Gym Leaders", "Líderes disponibles": "Leaders available", "¡Ve por las revanchas!": "Go get your rematches!", "Vuelven 18 h después": "Back after 18 h", "¿Farmeamos ítems?": "Farm some items?", "Moneda Amuleto, escamas y más": "Amulet Coin, scales and more", "Especiales": "Special", "¿Criamos un Pokémon?": "Breed a Pokémon?", "Planea tu próximo 3x31": "Plan your next 3x31", "Sin cultivos este día.": "No crops that day.", "Sin farmeos este día.": "No farming that day.", "Disponible": "Available", "Arrastra para ordenar": "Drag to reorder", "Día": "Day", "Mes": "Month", "Año": "Year", "¿Sembramos bayas?": "Plant some berries?", "No tienes cultivos en marcha": "No crops growing", "Nuevo objetivo": "New goal", "Agregar objetivo": "Add goal", "Aún no tienes objetivos.": "No goals yet.", "Sin objetivos completados.": "No completed goals.", "Teselia": "Unova", "Bayas": "Berries", "Líderes": "Leaders", "Crianza": "Breeding", "Dinero": "Money", "Ajustes": "Settings", "Inicio": "Home", "Objetivos logrados": "Completed goals", "Objetivos": "Goals", "Mi objetivo": "My goal", "Guardar objetivo": "Save goal", "Ya lo cumplí": "Done it", "Historial de actividades": "Activity history", "Historial": "History", "Resumen por día": "Daily summary", "Resumen": "Summary", "Actividad": "Activity", "Agregar": "Add", "¿Con qué personaje siembras?": "Which character is planting?", "Volver a plantar": "Plant again", "Planta o baya": "Plant or berry", "¿Cuántas plantaste?": "How many did you plant?", "Horas totales que tarda el cultivo": "Total growth hours", "Primer riego en (horas)": "First watering in (hours)", "Después cada (horas)": "Then every (hours)", "¿Cuándo plantaste? (vacío = ahora)": "When did you plant? (empty = now)", "Guardar cultivo": "Save crop", "Sembrar": "Plant", "Ya tenías guardadas (sin lo sembrado)": "Already stored (without what you planted)", "¿Cuántas tienes ahora en total?": "How many do you have now?", "Recolectado": "Harvested", "plantaste": "planted", "salieron": "harvested", "Plantada": "Planted", "¡Lista para cosechar!": "Ready to harvest!", "¡Toca el riego": "Water now, round", "Falta para el riego": "Time to watering", "Falta para la cosecha": "Time to harvest", "Cosecha estimada": "Estimated harvest", "Cosecha en": "Harvest in", "Riegos completos": "All watered", "Riego": "Watering", "hecho": "done", "Toca regar": "Time to water", "Registrar un farmeo": "Log a farm", "Guardar farmeo": "Save farm", "Valor total": "Total value", "Valor por pieza": "Value each", "Piezas": "Pieces", "Ítem": "Item", "pzas": "pcs", "Sin actividades este día.": "No activities that day.", "Borrar personaje": "Delete character", "Fondo: Oscuro": "Theme: Dark", "Fondo: Claro": "Theme: Light", "Iniciar sesión con Google": "Sign in with Google", "Cerrar sesión": "Sign out", "Añadir personaje": "Add character", "Guardar": "Save", "Deshacer": "Undo", "Aquí verás cuánto plantas y recoges.": "Your planting and harvests appear here.", "Aquí verás cuánto farmeas.": "Your farming appears here.", "Pegaso": "Falkner", "Antón": "Bugsy", "Blanca": "Whitney", "Morti": "Morty", "Aníbal": "Chuck", "Yasmina": "Jasmine", "Fredo": "Pryce", "Débora": "Clair", "Petra": "Roxanne", "Marcial": "Brawly", "Erico": "Wattson", "Candela": "Flannery", "Alana": "Winona", "Vito y Leti": "Tate & Liza", "Galano": "Juan", "Roco": "Roark", "Brega": "Maylene", "Mananti": "Crasher Wake", "Acerón": "Byron", "Inverna": "Candice", "Lectro": "Volkner", "Camus": "Burgh", "Camila": "Elesa", "Yakón": "Clay", "Gerania": "Skyla", "Junco": "Brycen", "Sin objetivos completados este día.": "No goals completed that day."};
+if(EN_){const D={"Farmeo de bayas": "Berry farming", "Farmeo de items": "Item farming", "Líderes de Gimnasio": "Gym Leaders", "Líderes disponibles": "Leaders available", "¡Ve por las revanchas!": "Go get your rematches!", "Vuelven 18 h después": "Back after 18 h", "¿Farmeamos ítems?": "Farm some items?", "Moneda Amuleto, escamas y más": "Amulet Coin, scales and more", "Especiales": "Special", "¿Borrar este personaje? Se eliminarán todos sus datos y no se puede deshacer.": "Delete this character? All of its data will be erased and cannot be undone.", "¿Borrar este registro?": "Delete this entry?", "Sí": "Yes", "¿Criamos un Pokémon?": "Breed a Pokémon?", "Planea tu próximo 3x31": "Plan your next 3x31", "Sin cultivos este día.": "No crops that day.", "Sin farmeos este día.": "No farming that day.", "Disponible": "Available", "Arrastra para ordenar": "Drag to reorder", "Día": "Day", "Mes": "Month", "Año": "Year", "¿Sembramos bayas?": "Plant some berries?", "No tienes cultivos en marcha": "No crops growing", "Nuevo objetivo": "New goal", "Agregar objetivo": "Add goal", "Aún no tienes objetivos.": "No goals yet.", "Sin objetivos completados.": "No completed goals.", "Teselia": "Unova", "Bayas": "Berries", "Líderes": "Leaders", "Crianza": "Breeding", "Dinero": "Money", "Ajustes": "Settings", "Inicio": "Home", "Objetivos logrados": "Completed goals", "Objetivos": "Goals", "Mi objetivo": "My goal", "Guardar objetivo": "Save goal", "Ya lo cumplí": "Done it", "Historial de actividades": "Activity history", "Historial": "History", "Resumen por día": "Daily summary", "Resumen": "Summary", "Actividad": "Activity", "Agregar": "Add", "¿Con qué personaje siembras?": "Which character is planting?", "Volver a plantar": "Plant again", "Planta o baya": "Plant or berry", "¿Cuántas plantaste?": "How many did you plant?", "Horas totales que tarda el cultivo": "Total growth hours", "Primer riego en (horas)": "First watering in (hours)", "Después cada (horas)": "Then every (hours)", "¿Cuándo plantaste? (vacío = ahora)": "When did you plant? (empty = now)", "Guardar cultivo": "Save crop", "Sembrar": "Plant", "Ya tenías guardadas (sin lo sembrado)": "Already stored (without what you planted)", "¿Cuántas tienes ahora en total?": "How many do you have now?", "Recolectado": "Harvested", "plantaste": "planted", "salieron": "harvested", "Plantada": "Planted", "¡Lista para cosechar!": "Ready to harvest!", "¡Toca el riego": "Water now, round", "Falta para el riego": "Time to watering", "Falta para la cosecha": "Time to harvest", "Cosecha estimada": "Estimated harvest", "Cosecha en": "Harvest in", "Riegos completos": "All watered", "Riego": "Watering", "hecho": "done", "Toca regar": "Time to water", "Registrar un farmeo": "Log a farm", "Guardar farmeo": "Save farm", "Valor total": "Total value", "Valor por pieza": "Value each", "Piezas": "Pieces", "Ítem": "Item", "pzas": "pcs", "Sin actividades este día.": "No activities that day.", "Borrar personaje": "Delete character", "Fondo: Oscuro": "Theme: Dark", "Fondo: Claro": "Theme: Light", "Iniciar sesión con Google": "Sign in with Google", "Cerrar sesión": "Sign out", "Añadir personaje": "Add character", "Guardar": "Save", "Deshacer": "Undo", "Aquí verás cuánto plantas y recoges.": "Your planting and harvests appear here.", "Aquí verás cuánto farmeas.": "Your farming appears here.", "Pegaso": "Falkner", "Antón": "Bugsy", "Blanca": "Whitney", "Morti": "Morty", "Aníbal": "Chuck", "Yasmina": "Jasmine", "Fredo": "Pryce", "Débora": "Clair", "Petra": "Roxanne", "Marcial": "Brawly", "Erico": "Wattson", "Candela": "Flannery", "Alana": "Winona", "Vito y Leti": "Tate & Liza", "Galano": "Juan", "Roco": "Roark", "Brega": "Maylene", "Mananti": "Crasher Wake", "Acerón": "Byron", "Inverna": "Candice", "Lectro": "Volkner", "Camus": "Burgh", "Camila": "Elesa", "Yakón": "Clay", "Gerania": "Skyla", "Junco": "Brycen", "Sin objetivos completados este día.": "No goals completed that day."};
   const R=Object.keys(D).sort((a,b)=>b.length-a.length).map(k=>[k,new RegExp("(?<![\\p{L}])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}])","gu"),D[k]]);
   tr=t=>R.reduce((x,[k,r,v])=>x.includes(k)?x.replace(r,v):x,t.replace(/Riego (\d+) en /g,"Watering $1 in "));
   const nodo=n=>{if(n.nodeType===3){const t=tr(n.data);if(t!==n.data)n.data=t;return}
